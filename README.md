@@ -1,102 +1,95 @@
 # DineSync
 
-A restaurant QR ordering system designed around two problems: **fake orders** and **unreliable internet**.
+A restaurant management and QR ordering system built around two core problems: **fake order detection** and **reliable cloud sync**.
 
+## Status overview
 
-## How it works
-A guest scans the table's QR code, browses the menu and orders. The server validates the order and checks its risk. Accepted orders reach the kitchen live, and the owner manages billing, reviews and sales from a dashboard.
+| Area | Status | Notes |
+| --- | --- | --- |
+| Owner Overview Dashboard (`frontend/`) | **Built** | React 18, Vite, Tailwind CSS 3, shadcn/ui, Recharts, GSAP, Locomotive Scroll v5, Three.js |
+| Fraud review queue (UI + simulated decisions) | **Built** | Holds `DS-1042` (`82/100`), updates counts and alerts |
+| Simulated cloud sync queue (idempotency keys) | **Built** | `online`/`offline` listeners, `Pending sync` / `Syncing`, single-apply replay |
+| 2D & 3D dining floor filtering | **Built** | Click any table to filter Recent Orders, with WebGL fallback |
+| Other sidebar modules (Orders, Kitchen, POS, etc.) | **Planned** | Routed to `ComingSoon` placeholder screen |
+| Customer QR web app | **Planned** | Guest ordering UI |
+| Express + MongoDB + Socket.IO backend | **Planned** | `dashboardService.js` is the single async seam ready for API calls |
+| Razorpay webhook + SMS OTP provider | **Planned** | Server-side verification |
 
 ## System architecture
+
 ```mermaid
 flowchart TB
-  C[Customer QR web app] --> API
-  O[Owner and staff dashboard] --> API
-  K[Kitchen display] <--> WS[Socket.IO]
-  subgraph Server[Express modular monolith]
-    API[REST API] --> ORD[Order service]
-    ORD --> FR[Fraud service]
-    ORD --> PAY[Payment service]
-    API --> SY[Sync service]
+  C["Customer QR web app (Planned)"] --> API
+  O["Owner Overview Dashboard (Built)"] --> SVC["dashboardService.js (Built)"]
+  SVC -. "swap mock data for REST" .-> API
+  K["Kitchen display (Planned)"] <--> WS["Socket.IO (Planned)"]
+
+  subgraph Server["Express modular monolith (Planned)"]
+    API["REST API"] --> ORD["Order service"]
+    ORD --> FR["Fraud service"]
+    ORD --> PAY["Payment service"]
+    API --> SY["Sync service"]
     SY --> ORD
     ORD --> WS
   end
-  ORD --> DB[(MongoDB Atlas)]
+
+  ORD --> DB[("MongoDB Atlas (Planned)")]
   FR --> DB
-  PAY <--> RZ[Razorpay]
-  FR --> OTP[OTP provider]
+  PAY <--> RZ["Razorpay (Planned)"]
+  FR --> OTP["OTP provider (Planned)"]
 ```
 
 ## Fake order detection
-No single signal proves fraud. Indoor GPS is inaccurate and can be spoofed, so signals are combined into a risk score.
+
+No single signal proves fraud—indoor GPS drifts and can be spoofed—so signals are combined into a composite risk score.
 
 ```mermaid
 flowchart TD
-  A[Order submitted] --> B{Valid table QR token?}
-  B -- No --> X[Reject]
-  B -- Yes --> S[Score GPS distance and accuracy, repeat attempts, request rate]
-  S --> R{Risk level}
-  R -- Low --> OK[Accept]
-  R -- Medium --> P{OTP verified?}
+  A["Order submitted"] --> B{"Valid table QR token?"}
+  B -- No --> X["Reject"]
+  B -- Yes --> S["Score GPS mismatch, repeat attempts, OTP & request rate"]
+  S --> R{"Risk level"}
+  R -- "Low (<40)" --> OK["Accept"]
+  R -- "Medium (40-69)" --> P{"OTP verified?"}
   P -- Yes --> OK
   P -- No --> H
-  R -- High --> H[Hold for owner review]
-  H -- Approve --> OK
-  H -- Reject --> X
-  OK --> KD[Send to kitchen]
+  R -- "High (70+)" --> H["Hold for owner review (Built in Overview)"]
+  H -- "Approve (Built)" --> OK
+  H -- "Reject (Built)" --> X
+  OK --> KD["Send to kitchen (Planned KDS)"]
 ```
 
 ## Cloud sync
-If the connection drops, permitted operations are queued on the device and retried later. An idempotency key stops a retry from creating a duplicate order.
+
+When the connection drops, owner decisions are queued locally with an idempotency key and replayed once on reconnect. In the current frontend, `useSyncQueue.js` simulates this using `localStorage` and browser `online`/`offline` events; moving to the backend swaps in IndexedDB and server-side key lookup.
 
 ```mermaid
 sequenceDiagram
-  participant D as Device
-  participant Q as IndexedDB queue
-  participant S as Server
-  participant DB as MongoDB
-  D->>Q: Save order with idempotency key
-  Note over D: Shows "Pending sync"
-  Q->>S: Retry when back online
-  S->>DB: Look up key
+  participant U as Owner UI (Built)
+  participant Q as Local queue / IndexedDB (Simulated)
+  participant S as Express API (Planned)
+  participant DB as MongoDB (Planned)
+
+  U->>Q: Queue decision with idempotencyKey
+  Note over U,Q: Shows "Pending sync"
+  Q->>S: Replay when back online ("Syncing")
+  S->>DB: Check idempotencyKey
   alt New key
-    S->>DB: Validate and save order
-  else Key already used
-    DB-->>S: Return existing order
+    S->>DB: Apply decision once & save
+  else Key already applied
+    DB-->>S: Return existing result (no duplicate)
   end
   S-->>Q: Acknowledge
-  Q-->>D: Show server status
-```
-A queued order never reaches the kitchen until the server acknowledges it. Synced orders pass the same fraud checks.
-
-## Order lifecycle
-```mermaid
-stateDiagram-v2
-  [*] --> Submitted
-  Submitted --> Held: risky
-  Submitted --> Accepted: passes checks
-  Submitted --> Rejected: invalid
-  Held --> Accepted: approved
-  Held --> Rejected: declined
-  Accepted --> Preparing
-  Preparing --> Ready
-  Ready --> Served
-  Served --> [*]
+  Q-->>U: Show "Synced"
 ```
 
-## Data model
-```mermaid
-erDiagram
-  RESTAURANT ||--o{ TABLE : has
-  RESTAURANT ||--o{ MENU_ITEM : offers
-  RESTAURANT ||--o{ USER : employs
-  TABLE ||--o{ ORDER : receives
-  ORDER }o--o{ MENU_ITEM : contains
-  ORDER ||--o| FRAUD_LOG : assessed_by
-  ORDER ||--o{ PAYMENT : paid_by
+## Running the frontend
+
+```bash
+cd frontend
+npm install
+npm run dev
+npm run build
 ```
 
-## Tech stack
-React, Vite, Tailwind CSS, shadcn/ui, Node.js, Express, MongoDB, Socket.IO, JWT, IndexedDB, service worker and Razorpay test mode.
-
-## Security
-Prices and totals are recalculated on the server, OTPs are hashed and expire, payments are verified by webhook, and location data is collected only as needed.
+See [frontend/package.json](frontend/package.json) for pinned dependencies and [frontend/src/services/dashboardService.js](frontend/src/services/dashboardService.js) for the async data boundary.

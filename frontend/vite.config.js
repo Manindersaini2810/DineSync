@@ -25,6 +25,7 @@ export default defineConfig({
           recharts: ["recharts"],
           three: ["three"],
           motion: ["gsap", "@gsap/react", "locomotive-scroll"],
+          spring: ["spring-text-engine", "@react-spring/web"],
         },
       },
     },

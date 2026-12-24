@@ -31,20 +31,17 @@ export function ComingSoon({ title = "Module", description }) {
       layoutKey={title}
       onLogout={() => navigate("/")}
     >
-      <Card className="flex min-h-[360px] flex-col items-start justify-center p-8 sm:p-12">
-        <p className="text-[11px] font-medium uppercase tracking-wider text-[#A1A1AA]">
-          Planned module
-        </p>
-        <h2 className="mt-2 text-2xl font-semibold tracking-tight text-white">
+      <Card className="flex min-h-[340px] flex-col items-start justify-center p-8 sm:p-12">
+        <h2 className="text-2xl font-semibold tracking-tight text-foreground">
           {title}
         </h2>
-        <p className="mt-2 max-w-md text-sm text-[#A1A1AA]">
+        <p className="mt-2 max-w-md text-sm text-muted">
           {description ||
-            `Only the Owner Overview screen is built in this release. ${title} will connect to the Express and MongoDB backend in the next milestone.`}
+            `Only the Owner Overview screen is built in this release. ${title} connects to the backend API in the next milestone.`}
         </p>
         <Button onClick={() => navigate("/")} className="mt-6">
           <ArrowLeft className="h-3.5 w-3.5" />
-          Back to Overview
+          Back to overview
         </Button>
       </Card>
     </DashboardLayout>

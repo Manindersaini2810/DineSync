@@ -14,10 +14,7 @@ import {
 // The ONLY module allowed to read mock data directly.
 // Swap these async bodies with fetch('/api/...') when wiring Express + MongoDB.
 
-const delay = (ms = 220) => new Promise((resolve) => setTimeout(resolve, ms));
-
 export async function getRestaurants() {
-  await delay(60);
   return RESTAURANTS.map((r) => ({ ...r }));
 }
 
@@ -30,8 +27,6 @@ export async function getDashboardOverview({
   range = "today",
   simulateError = false,
 } = {}) {
-  await delay(260);
-
   if (simulateError) {
     throw new Error("Could not load dashboard metrics. Please try again.");
   }

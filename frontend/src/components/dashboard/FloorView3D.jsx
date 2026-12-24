@@ -19,7 +19,7 @@ function canUseWebGL() {
 const STATUS_COLOR = {
   Occupied: 0xc6f432,
   Reserved: 0xf59e0b,
-  Available: 0x6b7280, // brighter open tables so they read clearly on the dark floor
+  Available: 0x6b7280,
 };
 
 function createTableLabelSprite(text, status) {
@@ -31,7 +31,6 @@ function createTableLabelSprite(text, status) {
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  // Dark pill backing for crisp contrast above any table color
   ctx.fillStyle = "rgba(11, 11, 12, 0.88)";
   ctx.strokeStyle =
     status === "Occupied"
@@ -80,8 +79,7 @@ function createTableLabelSprite(text, status) {
 
 /**
  * Three.js isometric dining floor view.
- * Supports `embedded` mode inside the unified Dining floor card.
- * Disposes all geometries, materials, textures, renderer, and listeners on unmount.
+ * Automatically frames narrow mobile viewports (360px) and respects prefers-reduced-motion.
  */
 export function FloorView3D({
   tables = [],
@@ -144,13 +142,17 @@ export function FloorView3D({
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    // Closer camera framing the full floor generously
     const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
-    const defaultPos = new THREE.Vector3(1.05, 5.9, 7.8);
+    const getCameraOrigin = (w, h) => {
+      const aspect = w / Math.max(h, 1);
+      // Pull camera back gently on narrow mobile screens so all 20 tables fit cleanly
+      const scale = aspect < 1.25 ? 1.55 : aspect < 1.65 ? 1.2 : 1;
+      return new THREE.Vector3(1.05, 5.9 * scale, 7.8 * scale);
+    };
+    const defaultPos = getCameraOrigin(width, height);
     camera.position.copy(defaultPos);
     camera.lookAt(1.05, 0.22, 0.55);
 
-    // Brighter flat architectural lighting so open tables and chairs pop cleanly
     const ambient = new THREE.AmbientLight(0xffffff, 0.85);
     scene.add(ambient);
     const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
@@ -160,7 +162,6 @@ export function FloorView3D({
     rimLight.position.set(-6, 5, -4);
     scene.add(rimLight);
 
-    // Floor slab + grid
     const floorGeo = new THREE.BoxGeometry(11.6, 0.12, 7.8);
     const floorMat = new THREE.MeshStandardMaterial({
       color: 0x171719,
@@ -181,7 +182,6 @@ export function FloorView3D({
     const interactives = [];
     tableMeshesRef.current = [];
 
-    // Distinct visible chairs (seat cushion + backrest)
     const seatGeo = new THREE.BoxGeometry(0.28, 0.1, 0.28);
     const backGeo = new THREE.BoxGeometry(0.28, 0.28, 0.06);
     const legGeo = new THREE.BoxGeometry(0.14, 0.44, 0.14);
@@ -220,7 +220,6 @@ export function FloorView3D({
       topMesh.userData = { tableNumber: t.number, tableData: t };
       group.add(topMesh);
 
-      // Visible chairs oriented toward the table
       const offsets =
         t.seats >= 6
           ? [
@@ -258,7 +257,6 @@ export function FloorView3D({
         group.add(chair);
       });
 
-      // Crisp floating table number label
       const label = createTableLabelSprite(t.number, t.status);
       if (label) {
         label.sprite.position.set(0, 0.88, 0);
@@ -278,7 +276,6 @@ export function FloorView3D({
       });
     });
 
-    // Raycasting for hover & click
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
 
@@ -328,6 +325,10 @@ export function FloorView3D({
         const h = entry.contentRect.height;
         if (w > 0 && h > 0) {
           camera.aspect = w / h;
+          const origin = getCameraOrigin(w, h);
+          defaultPos.copy(origin);
+          camera.position.copy(origin);
+          camera.lookAt(1.05, 0.22, 0.55);
           camera.updateProjectionMatrix();
           renderer.setSize(w, h);
           renderNow();
@@ -367,10 +368,10 @@ export function FloorView3D({
 
   const body = (
     <div className="relative flex flex-col">
-      <div className="flex items-center justify-between gap-2 px-4 py-2 text-[11px] text-[#A1A1AA] border-b border-[#303034]/60 sm:px-5">
+      <div className="flex items-center justify-between gap-2 px-4 py-2 text-[11px] text-muted border-b border-border/60 sm:px-5">
         <span>
           {hovered
-            ? `${hovered.number} · ${hovered.status} · ${hovered.guests}/${hovered.seats} guests`
+            ? `${hovered.number} (${hovered.status}, ${hovered.guests}/${hovered.seats} guests)`
             : selectedTable
               ? `Filtering orders by ${selectedTable}`
               : "Click any 3D table to filter recent orders"}
@@ -384,7 +385,7 @@ export function FloorView3D({
             }}
             aria-label="Reset 3D view"
             title="Reset view"
-            className="inline-flex h-6 w-6 items-center justify-center rounded-[4px] border border-[#303034] text-[#A1A1AA] hover:bg-[#202023] hover:text-white"
+            className="inline-flex h-6 w-6 items-center justify-center rounded-sm border border-border text-muted hover:bg-raised hover:text-foreground transition-colors"
           >
             <RotateCcw className="h-3 w-3" />
           </button>
@@ -394,14 +395,14 @@ export function FloorView3D({
       {webglAvailable ? (
         <div
           ref={containerRef}
-          className="h-[310px] w-full bg-[#0B0B0C]"
+          className="h-[310px] w-full bg-background"
         />
       ) : (
-        <div className="flex h-[310px] flex-col items-center justify-center bg-[#0B0B0C] p-6 text-center">
-          <p className="text-xs font-medium text-white">
+        <div className="flex h-[310px] flex-col items-center justify-center bg-background p-6 text-center">
+          <p className="text-xs font-medium text-foreground">
             3D view unavailable on this device
           </p>
-          <p className="mt-1 text-[11px] text-[#A1A1AA]">
+          <p className="mt-1 text-[11px] text-muted">
             WebGL is disabled or unsupported. Switch back to Plan view to filter tables.
           </p>
         </div>
@@ -413,7 +414,7 @@ export function FloorView3D({
 
   return (
     <Card aria-label="3D dining floor view" className="overflow-hidden">
-      <CardHeader className="flex-row items-center justify-between gap-2 space-y-0 border-b border-[#303034] px-4 py-3 sm:px-5">
+      <CardHeader className="flex-row items-center justify-between gap-2 space-y-0 border-b border-border px-4 py-3 sm:px-5">
         <CardTitle>Dining floor (3D)</CardTitle>
       </CardHeader>
       {body}

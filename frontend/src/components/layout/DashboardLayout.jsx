@@ -35,7 +35,6 @@ export function DashboardLayout({
   const contentRef = useRef(null);
 
   // Single Locomotive Scroll v5 instance driven by GSAP's ticker
-  // so Lenis and ScrollTrigger share ONE clock (no out-of-sync jitter).
   useEffect(() => {
     if (prefersReduced) return undefined;
 
@@ -68,8 +67,6 @@ export function DashboardLayout({
     };
   }, [prefersReduced]);
 
-  // Keep Lenis internal dimensions (`lenisInstance.resize()`) and ScrollTrigger
-  // synced whenever content height changes (e.g. clicking a table filters Recent orders).
   useEffect(() => {
     const el = contentRef.current;
     if (!el || typeof ResizeObserver === "undefined") return undefined;
@@ -102,12 +99,12 @@ export function DashboardLayout({
         loco.resize?.();
       }
       ScrollTrigger.refresh();
-    }, 120);
+    }, 80);
     return () => window.clearTimeout(timer);
   }, [collapsed, layoutKey]);
 
   return (
-    <div className="min-h-screen bg-[#0B0B0C] text-white">
+    <div className="min-h-screen bg-background text-foreground">
       <Sidebar
         collapsed={collapsed}
         onToggleCollapse={() => setCollapsed((c) => !c)}
@@ -134,9 +131,10 @@ export function DashboardLayout({
         onOpenMobileMenu={() => setMobileOpen(true)}
       />
 
+      {/* Instant margin shift avoids layout reflow frames across Recharts & Three.js */}
       <main
         className={cn(
-          "pt-14 transition-[margin-left] duration-200 min-h-screen",
+          "pt-14 min-h-screen",
           collapsed ? "lg:ml-[60px]" : "lg:ml-[228px]"
         )}
       >

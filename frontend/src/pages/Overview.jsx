@@ -185,36 +185,26 @@ export function Overview() {
     loadOverview();
   }, [loadOverview]);
 
-  // GSAP short staggered entrance + ScrollTrigger one-time reveal below the fold
+  // One-time subtle mount entrance (never hides content or delays filter switches)
+  const enteredRef = useRef(false);
   useGSAP(
     () => {
-      if (loading || !data || prefersReduced) return;
+      if (loading || !data || prefersReduced || enteredRef.current) return;
+      enteredRef.current = true;
 
-      gsap.from(".ds-enter", {
-        y: 12,
-        opacity: 0,
-        duration: 0.36,
-        stagger: 0.05,
-        ease: "power2.out",
-        clearProps: "transform,opacity",
-      });
-
-      gsap.utils.toArray(".ds-reveal").forEach((el) => {
-        gsap.from(el, {
-          y: 16,
-          opacity: 0,
-          duration: 0.42,
+      gsap.fromTo(
+        ".ds-enter",
+        { y: 8 },
+        {
+          y: 0,
+          duration: 0.28,
+          stagger: 0.04,
           ease: "power2.out",
-          clearProps: "transform,opacity",
-          scrollTrigger: {
-            trigger: el,
-            start: "top 90%",
-            once: true,
-          },
-        });
-      });
+          clearProps: "transform",
+        }
+      );
     },
-    { scope: scopeRef, dependencies: [loading, activeRange, selectedRestaurant?.id, prefersReduced] }
+    { scope: scopeRef, dependencies: [loading, Boolean(data), prefersReduced] }
   );
 
   const handleApprove = (orderId) => {
@@ -443,7 +433,7 @@ export function Overview() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-4 right-4 z-50 rounded-[6px] border border-[#303034] bg-[#202023] px-3.5 py-2 text-xs text-white shadow-xl"
+          className="fixed bottom-4 right-4 z-50 rounded-md border border-border bg-raised px-3.5 py-2 text-xs text-foreground"
         >
           {toast}
         </div>

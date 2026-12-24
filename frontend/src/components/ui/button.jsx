@@ -4,16 +4,16 @@ import { cva } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6F432] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0B0C] disabled:pointer-events-none disabled:opacity-45",
+  "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-45",
   {
     variants: {
       variant: {
-        default: "bg-[#C6F432] text-[#0B0B0C] font-semibold hover:bg-[#b8e529]",
-        secondary: "bg-[#202023] text-white border border-[#303034] hover:border-[#46464C]",
-        outline: "border border-[#303034] bg-transparent text-white hover:bg-[#202023]",
-        ghost: "bg-transparent text-[#A1A1AA] hover:text-white hover:bg-[#202023]",
-        danger: "border border-[#303034] bg-[#202023] text-[#EF4444] hover:bg-[#EF4444]/10 hover:border-[#EF4444]/40",
-        destructive: "bg-[#EF4444] text-white font-semibold hover:bg-[#dc2626]",
+        default: "bg-primary text-primary-foreground font-semibold hover:bg-primary-hover",
+        secondary: "bg-raised text-foreground border border-border hover:border-border-strong",
+        outline: "border border-border bg-transparent text-foreground hover:bg-raised",
+        ghost: "bg-transparent text-muted hover:text-foreground hover:bg-raised",
+        danger: "border border-border bg-raised text-danger hover:bg-danger-soft hover:border-danger/40",
+        destructive: "bg-danger text-foreground font-semibold hover:bg-danger-hover",
       },
       size: {
         default: "h-8 px-3",

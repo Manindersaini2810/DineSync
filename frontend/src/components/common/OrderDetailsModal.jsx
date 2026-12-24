@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { cn } from "@/lib/utils";
 import { formatINR } from "@/utils/formatters";
 
 export function OrderDetailsModal({
@@ -30,53 +31,48 @@ export function OrderDetailsModal({
   };
   const nextStatus = nextStatusMap[order.orderStatus];
 
+  const dotClass =
+    order.orderStatus === "Held" || order.orderStatus === "Rejected"
+      ? "bg-danger"
+      : order.orderStatus === "Ready" || order.orderStatus === "Served"
+        ? "bg-primary"
+        : "bg-warning";
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <div className="flex flex-wrap items-center gap-2.5">
             <DialogTitle className="tabular-nums text-lg">{order.id}</DialogTitle>
-            <span className="inline-flex items-center gap-1.5 text-xs text-[#A1A1AA]">
-              <span
-                className="h-1.5 w-1.5 rounded-full"
-                style={{
-                  backgroundColor:
-                    order.orderStatus === "Held"
-                      ? "#EF4444"
-                      : order.orderStatus === "Rejected"
-                        ? "#EF4444"
-                        : order.orderStatus === "Ready" || order.orderStatus === "Served"
-                          ? "#C6F432"
-                          : "#F59E0B",
-                }}
-              />
+            <span className="inline-flex items-center gap-1.5 text-xs text-muted">
+              <span className={cn("h-1.5 w-1.5 rounded-full", dotClass)} aria-hidden="true" />
               {order.orderStatus}
             </span>
             {pendingSync && (
-              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#F59E0B]">
+              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-warning">
                 <Clock className="h-3 w-3" />
                 Pending sync
               </span>
             )}
           </div>
           <DialogDescription>
-            {order.customer} · {order.phone} · {order.table} · {order.time}
+            {order.customer} / {order.phone} / {order.table} / {order.time}
           </DialogDescription>
         </DialogHeader>
 
         {/* Line Items */}
-        <div className="rounded-[6px] border border-[#303034] bg-[#0B0B0C]/60">
-          <div className="divide-y divide-[#303034]/70 text-xs">
+        <div className="rounded-md border border-border bg-background">
+          <div className="divide-y divide-border/70 text-xs">
             {order.items.map((item) => (
               <div
                 key={item.name}
                 className="flex items-center justify-between px-3.5 py-2"
               >
                 <div className="flex items-center gap-2.5">
-                  <span className="w-6 text-[#A1A1AA] tabular-nums">{item.qty}×</span>
-                  <span className="text-white">{item.name}</span>
+                  <span className="w-6 text-muted tabular-nums">{item.qty}×</span>
+                  <span className="text-foreground">{item.name}</span>
                 </div>
-                <span className="text-white tabular-nums">
+                <span className="text-foreground tabular-nums">
                   {formatINR(item.price * item.qty)}
                 </span>
               </div>
@@ -84,70 +80,69 @@ export function OrderDetailsModal({
           </div>
           <Separator />
           <div className="space-y-1 px-3.5 py-2.5 text-xs">
-            <div className="flex justify-between text-[#A1A1AA]">
+            <div className="flex justify-between text-muted">
               <span>Subtotal</span>
               <span className="tabular-nums">{formatINR(order.subtotal)}</span>
             </div>
-            <div className="flex justify-between text-[#A1A1AA]">
+            <div className="flex justify-between text-muted">
               <span>GST (5%)</span>
               <span className="tabular-nums">{formatINR(order.gst)}</span>
             </div>
-            <div className="flex justify-between pt-1 text-sm font-semibold text-white">
-              <span>Total · {order.paymentMethod} ({order.paymentStatus})</span>
+            <div className="flex justify-between pt-1 text-sm font-semibold text-foreground">
+              <span>Total ({order.paymentMethod}, {order.paymentStatus})</span>
               <span className="tabular-nums">{formatINR(order.amount)}</span>
             </div>
           </div>
         </div>
 
         {/* Fraud Check Summary */}
-        <div className="rounded-[6px] border border-[#303034] bg-[#202023]/40 p-3.5 space-y-2 text-xs">
+        <div className="rounded-md border border-border bg-raised/50 p-3.5 space-y-2 text-xs">
           <div className="flex items-center justify-between">
-            <span className="flex items-center gap-1.5 font-medium text-white">
+            <span className="flex items-center gap-1.5 font-medium text-foreground">
               {order.riskScore >= 70 && (
-                <AlertTriangle className="h-3.5 w-3.5 text-[#EF4444]" />
+                <AlertTriangle className="h-3.5 w-3.5 text-danger" />
               )}
               Risk score:{" "}
               <span
-                className="tabular-nums"
-                style={{
-                  color:
-                    order.riskScore >= 70
-                      ? "#EF4444"
-                      : order.riskScore >= 40
-                        ? "#F59E0B"
-                        : "#FFFFFF",
-                }}
+                className={cn(
+                  "tabular-nums",
+                  order.riskScore >= 70
+                    ? "text-danger"
+                    : order.riskScore >= 40
+                      ? "text-warning"
+                      : "text-foreground"
+                )}
               >
                 {order.riskScore}/100
               </span>
             </span>
-            <span className="text-[#A1A1AA]">{order.fraudStatus}</span>
+            <span className="text-muted">{order.fraudStatus}</span>
           </div>
 
           {order.reasons?.length > 0 ? (
-            <ul className="space-y-1 pl-4 text-[11px] text-[#A1A1AA] list-disc">
+            <ul className="space-y-1 pl-4 text-[11px] text-muted list-disc">
               {order.reasons.map((reason) => (
                 <li key={reason}>{reason}</li>
               ))}
             </ul>
           ) : (
-            <p className="text-[11px] text-[#A1A1AA]">
+            <p className="text-[11px] text-muted">
               QR token valid, GPS inside floor boundary, no repeat burst detected.
             </p>
           )}
 
-          <p className="pt-1 font-mono text-[10px] text-[#71717A]">
-            Idempotency key: {order.idempotencyKey}
+          <p className="pt-1 text-[11px] text-dim">
+            Idempotency key:{" "}
+            <code className="font-mono text-[10px] text-muted">
+              {order.idempotencyKey}
+            </code>
           </p>
         </div>
 
         <DialogFooter>
           {isHeld && !pendingSync && (
             <>
-              <Button
-                variant="danger"
-                onClick={() => onReject?.(order.id)}
-              >
+              <Button variant="danger" onClick={() => onReject?.(order.id)}>
                 <X className="h-3.5 w-3.5" />
                 Reject order
               </Button>

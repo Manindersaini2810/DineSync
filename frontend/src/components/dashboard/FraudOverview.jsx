@@ -29,33 +29,33 @@ export function FraudOverview({
 
   return (
     <Card aria-label="Fraud review queue" className="overflow-hidden">
-      <CardHeader className="flex-row items-center justify-between gap-2 space-y-0 border-b border-[#303034] px-4 py-3 sm:px-5">
+      <CardHeader className="flex-row items-center justify-between gap-2 space-y-0 border-b border-border px-4 py-3 sm:px-5">
         <CardTitle>Fraud review</CardTitle>
         <Link
           to="/fraud"
-          className="text-[11px] font-medium text-[#A1A1AA] hover:text-white transition-colors"
+          className="text-[11px] font-medium text-muted hover:text-foreground transition-colors"
         >
           View all
         </Link>
       </CardHeader>
 
       {/* Compact summary row */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#303034]/70 px-4 py-2 text-[11px] tabular-nums sm:px-5">
-        <div className="flex items-center gap-3 text-[#A1A1AA]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 px-4 py-2 text-[11px] tabular-nums sm:px-5">
+        <div className="flex items-center gap-3 text-muted">
           <span>
-            <strong className="font-semibold text-white">{summary?.verified ?? 82}</strong>{" "}
+            <strong className="font-semibold text-foreground">{summary?.verified ?? 82}</strong>{" "}
             verified
           </span>
           <span>
-            <strong className="font-semibold text-[#EF4444]">{summary?.suspicious ?? 4}</strong>{" "}
+            <strong className="font-semibold text-danger">{summary?.suspicious ?? 4}</strong>{" "}
             suspicious
           </span>
         </div>
-        <span className="text-[#A1A1AA]">Avg risk {summary?.avgRisk ?? 18}/100</span>
+        <span className="text-muted">Avg risk {summary?.avgRisk ?? 18}/100</span>
       </div>
 
       {/* Up to 2 fraud cases */}
-      <div className="divide-y divide-[#303034]/80">
+      <div className="divide-y divide-border/80">
         {queue.length === 0 ? (
           <EmptyState
             title="Review queue clear"
@@ -74,28 +74,28 @@ export function FraudOverview({
                   type="button"
                   onClick={() => setExpandedId(order.id)}
                   className={cn(
-                    "flex w-full items-center justify-between gap-2 px-4 py-3 text-left text-xs transition-colors hover:bg-[#202023]/60 sm:px-5",
+                    "flex w-full items-center justify-between gap-2 px-4 py-3 text-left text-xs transition-colors hover:bg-raised/60 sm:px-5",
                     highlightId === order.id && "ds-alert-flash"
                   )}
                 >
                   <div className="flex min-w-0 items-center gap-2">
-                    <span className="font-semibold text-white tabular-nums shrink-0">
+                    <span className="font-semibold text-foreground tabular-nums shrink-0">
                       {order.id}
                     </span>
-                    <span className="truncate text-[#A1A1AA]">
-                      {order.table} · {order.reasons?.[0] || "Needs review"}
+                    <span className="truncate text-muted">
+                      {order.table}: {order.reasons?.[0] || "Needs review"}
                     </span>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <span
                       className={cn(
                         "font-semibold tabular-nums",
-                        highRisk ? "text-[#EF4444]" : "text-[#F59E0B]"
+                        highRisk ? "text-danger" : "text-warning"
                       )}
                     >
                       {order.riskScore}/100
                     </span>
-                    <ChevronDown className="h-3.5 w-3.5 text-[#71717A]" />
+                    <ChevronDown className="h-3.5 w-3.5 text-dim" />
                   </div>
                 </button>
               );
@@ -115,23 +115,23 @@ export function FraudOverview({
                       <button
                         type="button"
                         onClick={() => onViewOrder?.(order)}
-                        className="text-sm font-semibold text-white hover:underline tabular-nums"
+                        className="text-sm font-semibold text-foreground hover:underline tabular-nums"
                       >
                         {order.id}
                       </button>
-                      <span className="text-[11px] text-[#A1A1AA] tabular-nums">
-                        {order.table} · {formatINR(order.amount)}
+                      <span className="text-[11px] text-muted tabular-nums">
+                        {order.table} ({formatINR(order.amount)})
                       </span>
                     </div>
-                    <p className="mt-0.5 text-[11px] text-[#A1A1AA]">
-                      {order.customer} · {order.time}
+                    <p className="mt-0.5 text-[11px] text-muted">
+                      {order.customer} at {order.time}
                     </p>
                   </div>
 
                   <span
                     className={cn(
                       "inline-flex items-center gap-1 text-xs font-semibold tabular-nums shrink-0",
-                      highRisk ? "text-[#EF4444]" : "text-[#F59E0B]"
+                      highRisk ? "text-danger" : "text-warning"
                     )}
                   >
                     <AlertTriangle className="h-3.5 w-3.5" />
@@ -140,13 +140,13 @@ export function FraudOverview({
                 </div>
 
                 {order.reasons?.length > 0 && (
-                  <ul className="space-y-1 text-[11px] text-[#A1A1AA]">
+                  <ul className="space-y-1 text-[11px] text-muted">
                     {order.reasons.map((reason) => (
                       <li key={reason} className="flex items-start gap-2">
                         <span
                           className={cn(
                             "mt-1.5 h-1 w-1 shrink-0 rounded-full",
-                            highRisk ? "bg-[#EF4444]" : "bg-[#F59E0B]"
+                            highRisk ? "bg-danger" : "bg-warning"
                           )}
                           aria-hidden="true"
                         />
@@ -157,7 +157,7 @@ export function FraudOverview({
                 )}
 
                 {pendingSync ? (
-                  <div className="flex items-center gap-1.5 pt-0.5 text-[11px] font-medium text-[#F59E0B]">
+                  <div className="flex items-center gap-1.5 pt-0.5 text-[11px] font-medium text-warning">
                     <Clock className="h-3.5 w-3.5" />
                     Pending sync
                   </div>

@@ -67,18 +67,18 @@ export function Sidebar({
   const renderContent = (isMobile = false) => {
     const slim = isMobile ? false : collapsed;
     return (
-      <div className="flex h-full flex-col bg-[#0B0B0C] border-r border-[#303034]">
+      <div className="flex h-full flex-col bg-background border-r border-border">
         {/* Brand */}
         <div
           className={cn(
-            "flex h-14 shrink-0 items-center border-b border-[#303034] px-3.5",
+            "flex h-14 shrink-0 items-center border-b border-border px-3.5",
             slim ? "justify-center px-2" : "justify-between"
           )}
         >
           <div className="flex items-center gap-2.5 min-w-0">
-            <img src="/logo.svg" alt="DineSync" className="h-7 w-7 shrink-0 rounded-[6px]" />
+            <img src="/logo.svg" alt="DineSync" className="h-7 w-7 shrink-0 rounded-md" />
             {!slim && (
-              <span className="truncate text-sm font-semibold tracking-tight text-white">
+              <span className="truncate text-sm font-semibold tracking-tight text-foreground">
                 DineSync
               </span>
             )}
@@ -88,7 +88,7 @@ export function Sidebar({
               type="button"
               onClick={onCloseMobile}
               aria-label="Close menu"
-              className="rounded-[6px] p-1 text-[#A1A1AA] hover:bg-[#202023] hover:text-white"
+              className="rounded-md p-1 text-muted hover:bg-raised hover:text-foreground transition-colors"
             >
               <X className="h-4 w-4" />
             </button>
@@ -115,13 +115,13 @@ export function Sidebar({
                 onClick={() => isMobile && onCloseMobile()}
                 className={({ isActive }) =>
                   cn(
-                    "flex items-center rounded-[6px] text-[13px] transition-colors",
+                    "flex items-center rounded-md text-[13px] transition-colors",
                     slim
                       ? "mx-auto h-9 w-9 justify-center"
                       : "gap-2.5 px-2.5 py-2",
                     isActive
-                      ? "bg-[#C6F432] text-[#0B0B0C] font-semibold"
-                      : "text-[#A1A1AA] hover:bg-[#171719] hover:text-white"
+                      ? "bg-primary text-primary-foreground font-semibold"
+                      : "text-muted hover:bg-card hover:text-foreground"
                   )
                 }
               >
@@ -130,7 +130,7 @@ export function Sidebar({
                     <Icon
                       className={cn(
                         "h-4 w-4 shrink-0",
-                        isActive ? "text-[#0B0B0C]" : "text-current"
+                        isActive ? "text-primary-foreground" : "text-current"
                       )}
                     />
                     {!slim && (
@@ -141,10 +141,10 @@ export function Sidebar({
                             className={cn(
                               "text-[11px] font-semibold tabular-nums",
                               isActive
-                                ? "text-[#0B0B0C]"
+                                ? "text-primary-foreground"
                                 : item.countKey === "fraud"
-                                  ? "text-[#EF4444]"
-                                  : "text-[#F59E0B]"
+                                  ? "text-danger"
+                                  : "text-warning"
                             )}
                           >
                             {count}
@@ -159,15 +159,15 @@ export function Sidebar({
           })}
         </nav>
 
-        {/* Footer: Collapse + Owner Profile + Logout */}
-        <div className="border-t border-[#303034] p-2 space-y-2">
+        {/* Footer: Collapse + Single Owner Profile Menu */}
+        <div className="border-t border-border p-2 space-y-2">
           {!isMobile && (
             <button
               type="button"
               onClick={onToggleCollapse}
               aria-label={slim ? "Expand sidebar" : "Collapse sidebar"}
               className={cn(
-                "flex h-8 w-full items-center rounded-[6px] text-xs text-[#A1A1AA] hover:bg-[#171719] hover:text-white transition-colors",
+                "flex h-8 w-full items-center rounded-md text-xs text-muted hover:bg-card hover:text-foreground transition-colors",
                 slim ? "justify-center" : "justify-between px-2.5"
               )}
             >
@@ -186,28 +186,28 @@ export function Sidebar({
                 type="button"
                 aria-label="Owner profile menu"
                 className={cn(
-                  "flex w-full items-center rounded-[6px] border border-[#303034] bg-[#171719] text-left transition-colors hover:bg-[#202023]",
+                  "flex w-full items-center rounded-md border border-border bg-card text-left whitespace-nowrap transition-colors hover:bg-raised",
                   slim ? "justify-center p-1.5" : "gap-2.5 p-2"
                 )}
               >
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] bg-[#202023] text-[11px] font-semibold text-white">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm bg-raised text-[11px] font-semibold text-foreground">
                   AO
                 </span>
                 {!slim && (
                   <>
                     <div className="min-w-0 flex-1 leading-tight">
-                      <p className="truncate text-xs font-medium text-white">Admin Owner</p>
-                      <p className="truncate text-[11px] text-[#A1A1AA]">admin@dinesync.in</p>
+                      <p className="truncate text-xs font-medium text-foreground">Admin Owner</p>
+                      <p className="truncate text-[11px] text-muted">admin@dinesync.in</p>
                     </div>
-                    <ChevronsUpDown className="h-3.5 w-3.5 shrink-0 text-[#A1A1AA]" />
+                    <ChevronsUpDown className="h-3.5 w-3.5 shrink-0 text-muted" />
                   </>
                 )}
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent side={slim ? "right" : "top"} align="start" className="w-52">
               <DropdownMenuLabel>
-                <p className="text-xs font-medium text-white">Admin Owner</p>
-                <p className="text-[11px] font-normal text-[#A1A1AA]">admin@dinesync.in</p>
+                <p className="text-xs font-medium text-foreground">Admin Owner</p>
+                <p className="text-[11px] font-normal text-muted">admin@dinesync.in</p>
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem
@@ -216,7 +216,7 @@ export function Sidebar({
                   navigate("/settings");
                 }}
               >
-                <User className="h-3.5 w-3.5 text-[#A1A1AA]" />
+                <User className="h-3.5 w-3.5 text-muted" />
                 Profile
               </DropdownMenuItem>
               <DropdownMenuItem
@@ -225,7 +225,7 @@ export function Sidebar({
                   navigate("/fraud");
                 }}
               >
-                <ShieldAlert className="h-3.5 w-3.5 text-[#A1A1AA]" />
+                <ShieldAlert className="h-3.5 w-3.5 text-muted" />
                 Fraud rules
               </DropdownMenuItem>
               <DropdownMenuItem
@@ -234,13 +234,13 @@ export function Sidebar({
                   navigate("/settings");
                 }}
               >
-                <Settings className="h-3.5 w-3.5 text-[#A1A1AA]" />
+                <Settings className="h-3.5 w-3.5 text-muted" />
                 Settings
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 onClick={() => setLogoutOpen(true)}
-                className="text-[#EF4444] focus:text-[#EF4444]"
+                className="text-danger focus:text-danger"
               >
                 <LogOut className="h-3.5 w-3.5" />
                 Log out
@@ -254,10 +254,10 @@ export function Sidebar({
 
   return (
     <>
-      {/* Fixed desktop sidebar */}
+      {/* Fixed desktop sidebar — instant width swap avoids animating layout reflow */}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-40 hidden lg:block transition-[width] duration-200",
+          "fixed inset-y-0 left-0 z-40 hidden lg:block",
           collapsed ? "w-[60px]" : "w-[228px]"
         )}
       >
@@ -267,11 +267,8 @@ export function Sidebar({
       {/* Mobile drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
-          <div
-            onClick={onCloseMobile}
-            className="absolute inset-0 bg-black/70 transition-opacity"
-          />
-          <aside className="relative h-full w-[248px] animate-in slide-in-from-left duration-200">
+          <div onClick={onCloseMobile} className="absolute inset-0 bg-overlay" />
+          <aside className="relative h-full w-[248px]">
             {renderContent(true)}
           </aside>
         </div>
@@ -283,7 +280,7 @@ export function Sidebar({
           <DialogHeader>
             <DialogTitle>Log out of DineSync?</DialogTitle>
             <DialogDescription>
-              Any actions currently queued offline will stay saved on this device until you reconnect.
+              Any actions currently queued offline stay saved on this device until you reconnect.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

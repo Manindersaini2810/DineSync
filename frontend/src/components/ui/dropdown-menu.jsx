@@ -15,7 +15,7 @@ const DropdownMenuContent = React.forwardRef(
         sideOffset={sideOffset}
         data-lenis-prevent
         className={cn(
-          "z-50 min-w-[10rem] overflow-hidden rounded-[8px] border border-[#303034] bg-[#202023] p-1 text-white shadow-xl data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
+          "z-50 min-w-[10rem] overflow-hidden rounded-lg border border-border bg-raised p-1 text-foreground",
           className
         )}
         {...props}
@@ -29,7 +29,7 @@ const DropdownMenuItem = React.forwardRef(({ className, ...props }, ref) => (
   <DropdownMenuPrimitive.Item
     ref={ref}
     className={cn(
-      "relative flex cursor-pointer select-none items-center gap-2 rounded-[6px] px-2.5 py-1.5 text-xs text-white outline-none transition-colors focus:bg-[#2a2a2f] data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+      "relative flex cursor-pointer select-none items-center gap-2 rounded-md px-2.5 py-1.5 text-xs text-foreground outline-none transition-colors focus:bg-hover-surface data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
       className
     )}
     {...props}
@@ -40,7 +40,7 @@ DropdownMenuItem.displayName = DropdownMenuPrimitive.Item.displayName;
 const DropdownMenuLabel = React.forwardRef(({ className, ...props }, ref) => (
   <DropdownMenuPrimitive.Label
     ref={ref}
-    className={cn("px-2.5 py-1.5 text-[11px] font-medium text-[#A1A1AA]", className)}
+    className={cn("px-2.5 py-1.5 text-[11px] font-medium text-muted", className)}
     {...props}
   />
 ));
@@ -49,7 +49,7 @@ DropdownMenuLabel.displayName = DropdownMenuPrimitive.Label.displayName;
 const DropdownMenuSeparator = React.forwardRef(({ className, ...props }, ref) => (
   <DropdownMenuPrimitive.Separator
     ref={ref}
-    className={cn("-mx-1 my-1 h-px bg-[#303034]", className)}
+    className={cn("-mx-1 my-1 h-px bg-border", className)}
     {...props}
   />
 ));

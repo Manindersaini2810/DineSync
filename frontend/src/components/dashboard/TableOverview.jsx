@@ -7,12 +7,8 @@ import { formatINR } from "@/utils/formatters";
 const FloorView3D = lazy(() => import("@/components/dashboard/FloorView3D"));
 const ZONES = ["Window", "Main", "Terrace"];
 
-/**
- * Merged Dining Floor card with Plan / 3D toggle (Plan by default).
- * Clicking any table in either view toggles filtering on Recent Orders.
- */
 export function TableOverview({ tables = [], selectedTable = null, onSelectTable }) {
-  const [viewMode, setViewMode] = useState("plan"); // "plan" | "3d"
+  const [viewMode, setViewMode] = useState("plan");
 
   const occupied = tables.filter((t) => t.status === "Occupied").length;
   const available = tables.filter((t) => t.status === "Available").length;
@@ -20,46 +16,46 @@ export function TableOverview({ tables = [], selectedTable = null, onSelectTable
 
   return (
     <Card aria-label="Dining floor" className="overflow-hidden">
-      <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 space-y-0 border-b border-[#303034] px-4 py-3 sm:px-5">
-        <div className="flex flex-wrap items-baseline gap-2.5">
+      <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 space-y-0 border-b border-border px-4 py-3 sm:px-5">
+        <div className="flex flex-wrap items-baseline gap-3">
           <CardTitle>Dining floor</CardTitle>
-          <span className="text-[11px] text-[#A1A1AA] tabular-nums">
-            {occupied} occupied · {available} open · {reserved} reserved
-          </span>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-muted tabular-nums">
+            <span>{occupied} occupied</span>
+            <span>{available} open</span>
+            <span>{reserved} reserved</span>
+          </div>
         </div>
 
         <div className="flex items-center gap-3">
-          {/* Status legend */}
-          <div className="hidden sm:flex items-center gap-3 text-[11px] text-[#A1A1AA]">
+          <div className="hidden sm:flex items-center gap-3 text-[11px] text-muted">
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-[2px] bg-[#C6F432]" />
+              <span className="h-2 w-2 rounded-[2px] bg-primary" aria-hidden="true" />
               Occupied
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-[2px] bg-[#F59E0B]" />
+              <span className="h-2 w-2 rounded-[2px] bg-warning" aria-hidden="true" />
               Reserved
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-[2px] border border-[#52525B] bg-[#303034]" />
+              <span className="h-2 w-2 rounded-[2px] border border-chart-prev bg-border" aria-hidden="true" />
               Open
             </span>
           </div>
 
-          {/* Plan / 3D toggle */}
           <div
             role="group"
             aria-label="Floor view mode"
-            className="inline-flex rounded-[6px] border border-[#303034] bg-[#0B0B0C] p-0.5"
+            className="inline-flex rounded-md border border-border bg-background p-0.5"
           >
             <button
               type="button"
               onClick={() => setViewMode("plan")}
               aria-pressed={viewMode === "plan"}
               className={cn(
-                "rounded-[4px] px-2.5 py-1 text-[11px] transition-colors",
+                "rounded-sm px-2.5 py-1 text-[11px] transition-colors",
                 viewMode === "plan"
-                  ? "bg-[#C6F432] text-[#0B0B0C] font-semibold"
-                  : "text-[#A1A1AA] hover:text-white"
+                  ? "bg-primary text-primary-foreground font-semibold"
+                  : "text-muted hover:text-foreground"
               )}
             >
               Plan
@@ -69,10 +65,10 @@ export function TableOverview({ tables = [], selectedTable = null, onSelectTable
               onClick={() => setViewMode("3d")}
               aria-pressed={viewMode === "3d"}
               className={cn(
-                "rounded-[4px] px-2.5 py-1 text-[11px] transition-colors",
+                "rounded-sm px-2.5 py-1 text-[11px] transition-colors",
                 viewMode === "3d"
-                  ? "bg-[#C6F432] text-[#0B0B0C] font-semibold"
-                  : "text-[#A1A1AA] hover:text-white"
+                  ? "bg-primary text-primary-foreground font-semibold"
+                  : "text-muted hover:text-foreground"
               )}
             >
               3D
@@ -88,10 +84,10 @@ export function TableOverview({ tables = [], selectedTable = null, onSelectTable
               const zoneTables = tables.filter((t) => t.zone === zone);
               return (
                 <div key={zone} className="space-y-1.5">
-                  <p className="text-[10px] font-medium uppercase tracking-wider text-[#71717A]">
+                  <p className="text-[11px] font-medium text-dim">
                     {zone}
                   </p>
-                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+                  <div className="grid grid-cols-4 gap-2 sm:grid-cols-5">
                     {zoneTables.map((t) => {
                       const selected = selectedTable === t.number;
                       return (
@@ -100,31 +96,31 @@ export function TableOverview({ tables = [], selectedTable = null, onSelectTable
                           type="button"
                           onClick={() => onSelectTable?.(selected ? null : t.number)}
                           aria-pressed={selected}
-                          title={`${t.number} · ${t.status} · ${t.guests}/${t.seats} guests${t.bill ? ` · ${formatINR(t.bill)}` : ""}`}
+                          title={`${t.number} ${t.status}, ${t.guests}/${t.seats} guests${t.bill ? `, ${formatINR(t.bill)}` : ""}`}
                           className={cn(
-                            "flex min-h-[58px] flex-col items-start justify-between rounded-[6px] border p-2 text-left transition-colors",
+                            "flex min-h-[56px] flex-col items-start justify-between rounded-md border p-2 text-left transition-colors",
                             selected
-                              ? "border-white bg-[#202023]"
-                              : "border-[#303034] bg-[#0B0B0C] hover:bg-[#202023]"
+                              ? "border-foreground bg-raised"
+                              : "border-border bg-background hover:bg-raised"
                           )}
                         >
                           <div className="flex w-full items-center justify-between gap-1">
-                            <span className="text-[11px] font-semibold text-white tabular-nums">
+                            <span className="text-[11px] font-semibold text-foreground tabular-nums">
                               {t.number}
                             </span>
                             <span
                               className={cn(
                                 "h-2 w-2 shrink-0 rounded-[2px]",
                                 t.status === "Occupied"
-                                  ? "bg-[#C6F432]"
+                                  ? "bg-primary"
                                   : t.status === "Reserved"
-                                    ? "bg-[#F59E0B]"
-                                    : "border border-[#52525B] bg-[#303034]"
+                                    ? "bg-warning"
+                                    : "border border-chart-prev bg-border"
                               )}
                               aria-hidden="true"
                             />
                           </div>
-                          <span className="text-[10px] text-[#A1A1AA] tabular-nums">
+                          <span className="text-[10px] text-muted tabular-nums">
                             {t.status === "Occupied"
                               ? `${t.guests}/${t.seats}`
                               : t.status === "Reserved"
@@ -139,7 +135,7 @@ export function TableOverview({ tables = [], selectedTable = null, onSelectTable
               );
             })}
           </div>
-          <p className="mt-3 text-[11px] text-[#71717A]">
+          <p className="mt-3 text-[11px] text-dim">
             Click any table to filter recent orders.
           </p>
         </CardContent>

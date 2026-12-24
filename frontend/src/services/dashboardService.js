@@ -1,12 +1,19 @@
 import {
+  CUSTOMERS,
   DATE_FILTERS,
+  DEFAULT_SETTINGS,
+  FRAUD_DECISION_HISTORY,
   INITIAL_NOTIFICATIONS,
   INVENTORY_ITEMS,
+  INVENTORY_RESTOCK_LOG,
   KPI_BY_RANGE,
+  MENU_CATEGORIES,
+  MENU_ITEMS,
   ORDERS,
   POPULAR_DISHES,
   RESTAURANTS,
   REVENUE_SERIES,
+  STAFF_MEMBERS,
   SYSTEM_SERVICES,
   TABLES,
 } from "../data/dashboardData";
@@ -22,6 +29,44 @@ export async function getDateFilters() {
   return DATE_FILTERS.map((f) => ({ ...f }));
 }
 
+/**
+ * Hydrate the shared client-side DineSync store with clean cloned seed data.
+ */
+export async function getInitialStoreSeed({ simulateError = false } = {}) {
+  if (simulateError) {
+    throw new Error("Could not load DineSync workspace data. Please try again.");
+  }
+
+  return {
+    restaurants: RESTAURANTS.map((r) => ({ ...r })),
+    dateFilters: DATE_FILTERS.map((f) => ({ ...f })),
+    kpiByRange: JSON.parse(JSON.stringify(KPI_BY_RANGE)),
+    revenueSeries: JSON.parse(JSON.stringify(REVENUE_SERIES)),
+    categories: MENU_CATEGORIES.map((c) => ({ ...c })),
+    menuItems: MENU_ITEMS.map((item) => ({ ...item })),
+    orders: ORDERS.map((o) => ({
+      ...o,
+      items: o.items.map((item) => ({ ...item })),
+      reasons: [...(o.reasons || [])],
+    })),
+    tables: TABLES.map((t) => ({ ...t })),
+    inventory: INVENTORY_ITEMS.map((i) => ({ ...i })),
+    restockLog: INVENTORY_RESTOCK_LOG.map((entry) => ({ ...entry })),
+    customers: CUSTOMERS.map((c) => ({ ...c })),
+    fraudHistory: FRAUD_DECISION_HISTORY.map((f) => ({ ...f })),
+    staff: STAFF_MEMBERS.map((s) => ({ ...s })),
+    settings: {
+      ...DEFAULT_SETTINGS,
+      notifications: { ...DEFAULT_SETTINGS.notifications },
+    },
+    services: SYSTEM_SERVICES.map((s) => ({ ...s })),
+    notifications: INITIAL_NOTIFICATIONS.map((n) => ({ ...n })),
+  };
+}
+
+/**
+ * Backward-compatible overview loader kept for standalone pages not yet migrated.
+ */
 export async function getDashboardOverview({
   restaurantId = "urban-spoon",
   range = "today",
@@ -39,7 +84,6 @@ export async function getDashboardOverview({
   const ordersCount = Math.round(base.orders * m);
   const aov = Math.round(revenue / Math.max(1, ordersCount));
 
-  // Filter orders according to selected window (cumulative so 7d/30d include recent orders)
   const allowedRanges =
     range === "today"
       ? ["today"]
@@ -49,13 +93,11 @@ export async function getDashboardOverview({
           ? ["today", "yesterday", "7d"]
           : ["today", "yesterday", "7d", "30d"];
 
-  const filteredOrders = ORDERS.filter((o) => allowedRanges.includes(o.range)).map(
-    (o) => ({
-      ...o,
-      items: o.items.map((item) => ({ ...item })),
-      reasons: [...o.reasons],
-    })
-  );
+  const filteredOrders = ORDERS.filter((o) => allowedRanges.includes(o.range)).map((o) => ({
+    ...o,
+    items: o.items.map((item) => ({ ...item })),
+    reasons: [...o.reasons],
+  }));
 
   const revenueSeries = {
     daily: REVENUE_SERIES.daily.map((p) => ({

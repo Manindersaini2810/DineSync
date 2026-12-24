@@ -54,6 +54,17 @@
   --overlay: rgba(0, 0, 0, 0.78);
   --shadow-popover: 0 16px 40px rgba(0, 0, 0, 0.65);
 
+  /* Pointer-following spotlight & Totality menu card tokens */
+  --spotlight-accent-18: rgba(198, 244, 50, 0.18);
+  --sigil-bg: #070A09;
+  --sigil-gold: #E8D5A8;
+  --sigil-gold-soft: rgba(232, 213, 168, 0.38);
+  --sigil-scrim-top: rgba(7, 10, 9, 0.72);
+  --sigil-scrim-bottom: rgba(7, 10, 9, 0.94);
+  --menu-hover-60: color-mix(in srgb, var(--lime) 60%, var(--midnight));
+  --menu-hover-overlay: color-mix(in srgb, var(--lime) 60%, transparent);
+  --holo-hover-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+
   /* Resend typography pairing: light editorial serif display + clean Inter UI */
   --font-display: "Newsreader", Georgia, "Times New Roman", serif;
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
@@ -99,6 +110,10 @@
   --color-danger-hover: var(--danger-hover);
   --color-danger-soft: var(--danger-soft);
   --color-overlay: var(--overlay);
+  --color-sigil-bg: var(--sigil-bg);
+  --color-sigil-gold: var(--sigil-gold);
+  --color-sigil-gold-soft: var(--sigil-gold-soft);
+  --color-menu-hover-60: var(--menu-hover-60);
 
   --shadow-popover: var(--shadow-popover);
 
@@ -126,6 +141,7 @@
     background-color: var(--midnight);
     color: var(--foreground);
     font-family: var(--font-sans);
+    --font-general: "General Sans";
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     -webkit-font-smoothing: antialiased;
     overflow-x: clip;
@@ -158,13 +174,78 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Resend-style obsidian surface with 1px hairline border + whisper top specular rim */
-.ds-sheet {
+/* Universal pointer-following spotlight card (320px radial ::before + 160px border-box light) */
+.ds-sheet,
+.ds-spotlight {
+  --x: 50%;
+  --y: 50%;
+  position: relative;
   border-radius: 10px;
-  border: 1px solid var(--border);
-  background-color: var(--sheet-bg);
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--sheet-bg), var(--sheet-bg)) padding-box,
+    radial-gradient(160px circle at var(--x) var(--y), var(--lime), var(--border)) border-box;
   color: var(--foreground);
   box-shadow: inset 0 1px 0 var(--border-specular);
+  transition: box-shadow 200ms var(--ease-throw);
+}
+
+.ds-sheet::before,
+.ds-spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    320px circle at var(--x) var(--y),
+    var(--spotlight-accent-18),
+    transparent
+  );
+  opacity: 0;
+  transition: opacity 200ms ease;
+  z-index: 1;
+}
+
+.ds-sheet:hover,
+.ds-spotlight:hover {
+  box-shadow: inset 0 1px 0 var(--border-specular), var(--holo-hover-shadow);
+}
+
+.ds-sheet:hover::before,
+.ds-spotlight:hover::before {
+  opacity: 1;
+}
+
+/* Menu Totality card — NO mouse-following light; solid 60% color hover change */
+.ds-menu-totality {
+  position: relative;
+  border-radius: 14px;
+  border: 1px solid var(--sigil-gold-soft);
+  background-color: var(--sigil-bg);
+  color: var(--sigil-gold);
+  transition: background-color 200ms var(--ease-throw), border-color 200ms var(--ease-throw), color 200ms var(--ease-throw);
+}
+
+.ds-menu-totality:hover {
+  background-color: var(--menu-hover-60);
+  border-color: var(--lime);
+  color: var(--on-lime);
+}
+
+.ds-menu-scrim {
+  background: linear-gradient(
+    to bottom,
+    var(--sigil-scrim-top) 0%,
+    transparent 34%,
+    transparent 52%,
+    var(--sigil-scrim-bottom) 100%
+  );
+  transition: background-color 200ms var(--ease-throw);
+}
+
+.ds-menu-totality:hover .ds-menu-scrim {
+  background: var(--menu-hover-overlay);
 }
 
 .ds-wave-scrim {
@@ -256,6 +337,18 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .ds-sheet,
+  .ds-spotlight {
+    --x: 50%;
+    --y: 50%;
+  }
+
+  .ds-sheet::before,
+  .ds-spotlight::before {
+    opacity: 1;
+    transition: none;
+  }
+
   *,
   *::before,
   *::after {

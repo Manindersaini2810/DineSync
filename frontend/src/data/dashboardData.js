@@ -1,6 +1,9 @@
 // Single source of truth for DineSync mock data.
 // Only src/services/dashboardService.js imports this file.
 
+const NOW_MS = Date.now();
+const minsAgo = (m) => new Date(NOW_MS - m * 60 * 1000).toISOString();
+
 export const RESTAURANTS = [
   {
     id: "urban-spoon",
@@ -38,7 +41,6 @@ export const KPI_BY_RANGE = {
     tablesCompare: "2 more than last Wednesday",
     aov: 289,
     aovCompare: "5.4% above last Wednesday",
-    // Hourly sparkline summing cleanly to ₹24,850
     sparkline: [
       { hour: "12p", value: 1850 },
       { hour: "1p", value: 3200 },
@@ -184,6 +186,128 @@ export const REVENUE_SERIES = {
   ],
 };
 
+export const MENU_CATEGORIES = [
+  { id: "mains", name: "Mains" },
+  { id: "starters", name: "Starters" },
+  { id: "pizzas", name: "Pizzas" },
+  { id: "south-indian", name: "South Indian" },
+  { id: "breads", name: "Breads" },
+  { id: "beverages", name: "Beverages" },
+  { id: "desserts", name: "Desserts" },
+];
+
+export const MENU_ITEMS = [
+  {
+    id: "d1",
+    name: "Butter Chicken",
+    categoryId: "mains",
+    price: 420,
+    available: true,
+    baseOrders: 42,
+    description: "Slow-simmered tomato makhani gravy with char-grilled chicken tikka.",
+    image: "/images/butter-chicken.jpg",
+    veg: false,
+  },
+  {
+    id: "d2",
+    name: "Paneer Tikka",
+    categoryId: "starters",
+    price: 340,
+    available: true,
+    baseOrders: 35,
+    description: "Smoky cottage cheese skewers roasted with peppers and mint chutney.",
+    image: "/images/paneer-tikka.jpg",
+    veg: true,
+  },
+  {
+    id: "d3",
+    name: "Margherita Pizza",
+    categoryId: "pizzas",
+    price: 380,
+    available: true,
+    baseOrders: 29,
+    description: "Hand-stretched crust, San Marzano tomato, fresh mozzarella, basil.",
+    image: "/images/margherita-pizza.jpg",
+    veg: true,
+  },
+  {
+    id: "d4",
+    name: "Masala Dosa",
+    categoryId: "south-indian",
+    price: 210,
+    available: true,
+    baseOrders: 24,
+    description: "Crisp fermented crepe filled with spiced potato masala and chutneys.",
+    image: "/images/masala-dosa.jpg",
+    veg: true,
+  },
+  {
+    id: "d5",
+    name: "Veg Biryani",
+    categoryId: "mains",
+    price: 310,
+    available: false,
+    baseOrders: 21,
+    description: "Fragrant basmati layered with seasonal vegetables, saffron, and raita.",
+    image: "/images/veg-biryani.jpg",
+    veg: true,
+  },
+  {
+    id: "d6",
+    name: "Garlic Naan",
+    categoryId: "breads",
+    price: 90,
+    available: true,
+    baseOrders: 38,
+    description: "Tandoor-baked leavened flatbread brushed with roasted garlic butter.",
+    image: "",
+    veg: true,
+  },
+  {
+    id: "d7",
+    name: "Fresh Lime Soda",
+    categoryId: "beverages",
+    price: 110,
+    available: true,
+    baseOrders: 27,
+    description: "Chilled sparkling limeade, sweet, salted, or mixed.",
+    image: "",
+    veg: true,
+  },
+  {
+    id: "d8",
+    name: "Cold Coffee",
+    categoryId: "beverages",
+    price: 180,
+    available: true,
+    baseOrders: 22,
+    description: "Espresso blended over ice with creamy milk and house syrup.",
+    image: "",
+    veg: true,
+  },
+  {
+    id: "d9",
+    name: "Gulab Jamun",
+    categoryId: "desserts",
+    price: 220,
+    available: true,
+    baseOrders: 16,
+    description: "Warm cardamom milk dumplings soaked in rose-saffron syrup.",
+    image: "",
+    veg: true,
+  },
+];
+
+// Preserved alias for backward-compatible Overview readers.
+export const POPULAR_DISHES = MENU_ITEMS.slice(0, 5).map((d) => ({
+  id: d.id,
+  name: d.name,
+  orders: d.baseOrders,
+  price: d.price,
+  available: d.available,
+  image: d.image,
+}));
+
 export const ORDERS = [
   {
     id: "DS-1042",
@@ -192,14 +316,16 @@ export const ORDERS = [
     table: "T-04",
     channel: "Dine-in",
     items: [
-      { name: "Butter Chicken", qty: 2, price: 420 },
-      { name: "Garlic Naan", qty: 3, price: 90 },
-      { name: "Fresh Lime Soda", qty: 2, price: 110 },
+      { id: "d1", name: "Butter Chicken", qty: 2, price: 420 },
+      { id: "d6", name: "Garlic Naan", qty: 3, price: 90 },
+      { id: "d7", name: "Fresh Lime Soda", qty: 2, price: 110 },
     ],
     subtotal: 1330,
+    discount: 0,
     gst: 67,
     amount: 1397,
     time: "8:42 PM",
+    createdAt: minsAgo(6),
     range: "today",
     paymentStatus: "Pending",
     paymentMethod: "Razorpay",
@@ -212,6 +338,7 @@ export const ORDERS = [
       "OTP unverified",
     ],
     idempotencyKey: "idem_ds1042_8f2a",
+    isBaseline: true,
   },
   {
     id: "DS-1041",
@@ -220,14 +347,16 @@ export const ORDERS = [
     table: "T-09",
     channel: "Dine-in",
     items: [
-      { name: "Paneer Tikka", qty: 1, price: 340 },
-      { name: "Margherita Pizza", qty: 1, price: 380 },
-      { name: "Cold Coffee", qty: 2, price: 180 },
+      { id: "d2", name: "Paneer Tikka", qty: 1, price: 340 },
+      { id: "d3", name: "Margherita Pizza", qty: 1, price: 380 },
+      { id: "d8", name: "Cold Coffee", qty: 2, price: 180 },
     ],
     subtotal: 1080,
+    discount: 0,
     gst: 54,
     amount: 1134,
     time: "8:36 PM",
+    createdAt: minsAgo(19),
     range: "today",
     paymentStatus: "Paid",
     paymentMethod: "UPI",
@@ -236,6 +365,7 @@ export const ORDERS = [
     fraudStatus: "Verified",
     reasons: [],
     idempotencyKey: "idem_ds1041_7b1e",
+    isBaseline: true,
   },
   {
     id: "DS-1040",
@@ -244,13 +374,15 @@ export const ORDERS = [
     table: "Takeaway",
     channel: "Takeaway",
     items: [
-      { name: "Masala Dosa", qty: 2, price: 210 },
-      { name: "Veg Biryani", qty: 1, price: 310 },
+      { id: "d4", name: "Masala Dosa", qty: 2, price: 210 },
+      { id: "d5", name: "Veg Biryani", qty: 1, price: 310 },
     ],
     subtotal: 730,
+    discount: 0,
     gst: 37,
     amount: 767,
     time: "8:25 PM",
+    createdAt: minsAgo(24),
     range: "today",
     paymentStatus: "Paid",
     paymentMethod: "Card",
@@ -259,6 +391,7 @@ export const ORDERS = [
     fraudStatus: "Verified",
     reasons: [],
     idempotencyKey: "idem_ds1040_4d9c",
+    isBaseline: true,
   },
   {
     id: "DS-1039",
@@ -267,14 +400,16 @@ export const ORDERS = [
     table: "T-02",
     channel: "Dine-in",
     items: [
-      { name: "Butter Chicken", qty: 1, price: 420 },
-      { name: "Garlic Naan", qty: 2, price: 90 },
-      { name: "Gulab Jamun", qty: 1, price: 220 },
+      { id: "d1", name: "Butter Chicken", qty: 1, price: 420 },
+      { id: "d6", name: "Garlic Naan", qty: 2, price: 90 },
+      { id: "d9", name: "Gulab Jamun", qty: 1, price: 220 },
     ],
     subtotal: 820,
+    discount: 0,
     gst: 41,
     amount: 861,
     time: "8:11 PM",
+    createdAt: minsAgo(39),
     range: "today",
     paymentStatus: "Paid",
     paymentMethod: "UPI",
@@ -283,6 +418,7 @@ export const ORDERS = [
     fraudStatus: "Verified",
     reasons: [],
     idempotencyKey: "idem_ds1039_2c7a",
+    isBaseline: true,
   },
   {
     id: "DS-1038",
@@ -291,13 +427,15 @@ export const ORDERS = [
     table: "Online",
     channel: "Online",
     items: [
-      { name: "Margherita Pizza", qty: 1, price: 380 },
-      { name: "Paneer Tikka", qty: 1, price: 340 },
+      { id: "d3", name: "Margherita Pizza", qty: 1, price: 380 },
+      { id: "d2", name: "Paneer Tikka", qty: 1, price: 340 },
     ],
     subtotal: 720,
+    discount: 0,
     gst: 36,
     amount: 756,
     time: "7:58 PM",
+    createdAt: minsAgo(52),
     range: "today",
     paymentStatus: "Refunded",
     paymentMethod: "Razorpay",
@@ -306,6 +444,34 @@ export const ORDERS = [
     fraudStatus: "Rejected",
     reasons: ["GPS mismatch (3.4 km away)", "OTP expired after 2 tries"],
     idempotencyKey: "idem_ds1038_9e0f",
+    isBaseline: true,
+  },
+  {
+    id: "DS-1037",
+    customer: "Neha Rao",
+    phone: "+91 98455 21904",
+    table: "T-06",
+    channel: "Dine-in",
+    items: [
+      { id: "d2", name: "Paneer Tikka", qty: 1, price: 340 },
+      { id: "d6", name: "Garlic Naan", qty: 2, price: 90 },
+      { id: "d7", name: "Fresh Lime Soda", qty: 1, price: 110 },
+    ],
+    subtotal: 630,
+    discount: 0,
+    gst: 32,
+    amount: 662,
+    time: "7:49 PM",
+    createdAt: minsAgo(4),
+    range: "today",
+    paymentStatus: "Paid",
+    paymentMethod: "UPI",
+    orderStatus: "New",
+    riskScore: 10,
+    fraudStatus: "Verified",
+    reasons: [],
+    idempotencyKey: "idem_ds1037_5a1b",
+    isBaseline: true,
   },
   {
     id: "DS-1036",
@@ -314,13 +480,15 @@ export const ORDERS = [
     table: "T-07",
     channel: "Dine-in",
     items: [
-      { name: "Veg Biryani", qty: 2, price: 310 },
-      { name: "Paneer Tikka", qty: 1, price: 340 },
+      { id: "d5", name: "Veg Biryani", qty: 2, price: 310 },
+      { id: "d2", name: "Paneer Tikka", qty: 1, price: 340 },
     ],
     subtotal: 960,
+    discount: 0,
     gst: 48,
     amount: 1008,
     time: "7:41 PM",
+    createdAt: minsAgo(68),
     range: "today",
     paymentStatus: "Pending",
     paymentMethod: "UPI",
@@ -329,6 +497,7 @@ export const ORDERS = [
     fraudStatus: "Pending review",
     reasons: ["Indoor GPS drift (420 m)", "OTP not completed"],
     idempotencyKey: "idem_ds1036_3c2d",
+    isBaseline: true,
   },
   {
     id: "DS-1035",
@@ -337,13 +506,15 @@ export const ORDERS = [
     table: "T-11",
     channel: "Dine-in",
     items: [
-      { name: "Masala Dosa", qty: 2, price: 210 },
-      { name: "Cold Coffee", qty: 2, price: 180 },
+      { id: "d4", name: "Masala Dosa", qty: 2, price: 210 },
+      { id: "d8", name: "Cold Coffee", qty: 2, price: 180 },
     ],
     subtotal: 780,
+    discount: 0,
     gst: 39,
     amount: 819,
     time: "7:22 PM",
+    createdAt: minsAgo(1440),
     range: "yesterday",
     paymentStatus: "Paid",
     paymentMethod: "UPI",
@@ -352,6 +523,7 @@ export const ORDERS = [
     fraudStatus: "Verified",
     reasons: [],
     idempotencyKey: "idem_ds1035_6f7e",
+    isBaseline: true,
   },
   {
     id: "DS-1034",
@@ -360,13 +532,15 @@ export const ORDERS = [
     table: "T-15",
     channel: "Dine-in",
     items: [
-      { name: "Butter Chicken", qty: 1, price: 420 },
-      { name: "Veg Biryani", qty: 1, price: 310 },
+      { id: "d1", name: "Butter Chicken", qty: 1, price: 420 },
+      { id: "d5", name: "Veg Biryani", qty: 1, price: 310 },
     ],
     subtotal: 730,
+    discount: 0,
     gst: 37,
     amount: 767,
     time: "8:05 PM",
+    createdAt: minsAgo(4320),
     range: "7d",
     paymentStatus: "Paid",
     paymentMethod: "Card",
@@ -375,6 +549,7 @@ export const ORDERS = [
     fraudStatus: "Verified",
     reasons: [],
     idempotencyKey: "idem_ds1034_1a2b",
+    isBaseline: true,
   },
   {
     id: "DS-1033",
@@ -382,13 +557,13 @@ export const ORDERS = [
     phone: "+91 99801 12456",
     table: "Online",
     channel: "Online",
-    items: [
-      { name: "Paneer Tikka", qty: 2, price: 340 },
-    ],
+    items: [{ id: "d2", name: "Paneer Tikka", qty: 2, price: 340 }],
     subtotal: 680,
+    discount: 0,
     gst: 34,
     amount: 714,
     time: "6:50 PM",
+    createdAt: minsAgo(12960),
     range: "30d",
     paymentStatus: "Refunded",
     paymentMethod: "Razorpay",
@@ -397,15 +572,8 @@ export const ORDERS = [
     fraudStatus: "Rejected",
     reasons: ["Repeated requests from same device"],
     idempotencyKey: "idem_ds1033_8d7c",
+    isBaseline: true,
   },
-];
-
-export const POPULAR_DISHES = [
-  { id: "d1", name: "Butter Chicken", orders: 42, price: 420, available: true, image: "/images/butter-chicken.jpg" },
-  { id: "d2", name: "Paneer Tikka", orders: 35, price: 340, available: true, image: "/images/paneer-tikka.jpg" },
-  { id: "d3", name: "Margherita Pizza", orders: 29, price: 380, available: true, image: "/images/margherita-pizza.jpg" },
-  { id: "d4", name: "Masala Dosa", orders: 24, price: 210, available: true, image: "/images/masala-dosa.jpg" },
-  { id: "d5", name: "Veg Biryani", orders: 21, price: 310, available: false, image: "/images/veg-biryani.jpg" },
 ];
 
 // Exactly 20 tables: 12 Occupied, 5 Available, 3 Reserved (matches KPI strip 12 / 20!)
@@ -436,12 +604,75 @@ export const TABLES = [
 ];
 
 export const INVENTORY_ITEMS = [
-  { id: "inv-1", name: "Mozzarella", qty: 1.1, reorderLevel: 4, max: 12, unit: "kg", status: "Critical" },
-  { id: "inv-2", name: "Fresh cream", qty: 1.4, reorderLevel: 3, max: 10, unit: "L", status: "Critical" },
-  { id: "inv-3", name: "Paneer", qty: 3.2, reorderLevel: 5, max: 15, unit: "kg", status: "Low" },
-  { id: "inv-4", name: "Tomatoes", qty: 4.5, reorderLevel: 7, max: 20, unit: "kg", status: "Low" },
-  { id: "inv-5", name: "Cooking oil", qty: 28, reorderLevel: 10, max: 40, unit: "L", status: "OK" },
+  { id: "inv-1", name: "Mozzarella", qty: 1.1, reorderLevel: 4, max: 12, unit: "kg", status: "Critical", vendor: "Bengaluru Dairy Co.", unitCost: 480, lastRestockedAt: "2 days ago" },
+  { id: "inv-2", name: "Fresh cream", qty: 1.4, reorderLevel: 3, max: 10, unit: "L", status: "Critical", vendor: "Nandini Wholesale", unitCost: 260, lastRestockedAt: "3 days ago" },
+  { id: "inv-3", name: "Paneer", qty: 3.2, reorderLevel: 5, max: 15, unit: "kg", status: "Low", vendor: "Nandini Wholesale", unitCost: 390, lastRestockedAt: "Yesterday" },
+  { id: "inv-4", name: "Tomatoes", qty: 4.5, reorderLevel: 7, max: 20, unit: "kg", status: "Low", vendor: "KR Market Produce", unitCost: 42, lastRestockedAt: "Yesterday" },
+  { id: "inv-5", name: "Cooking oil", qty: 28, reorderLevel: 10, max: 40, unit: "L", status: "OK", vendor: "Metro Cash & Carry", unitCost: 145, lastRestockedAt: "5 days ago" },
 ];
+
+export const INVENTORY_RESTOCK_LOG = [
+  { id: "rst-1", itemId: "inv-3", itemName: "Paneer", qtyAdded: 5, unit: "kg", vendor: "Nandini Wholesale", createdAt: minsAgo(1560) },
+  { id: "rst-2", itemId: "inv-5", itemName: "Cooking oil", qtyAdded: 20, unit: "L", vendor: "Metro Cash & Carry", createdAt: minsAgo(7200) },
+];
+
+export const CUSTOMERS = [
+  { id: "c-1", name: "Rohan Mehta", phone: "+91 98204 11420", email: "rohan.m@example.com", lastVisit: "Today, 8:42 PM", loyaltyTier: "Standard" },
+  { id: "c-2", name: "Ananya Sharma", phone: "+91 98450 33219", email: "ananya.s@example.com", lastVisit: "Today, 8:36 PM", loyaltyTier: "Regular" },
+  { id: "c-3", name: "Vikram Nair", phone: "+91 99001 77412", email: "vikram.n@example.com", lastVisit: "Today, 8:25 PM", loyaltyTier: "Regular" },
+  { id: "c-4", name: "Priya Deshmukh", phone: "+91 97400 55821", email: "priya.d@example.com", lastVisit: "Today, 8:11 PM", loyaltyTier: "VIP" },
+  { id: "c-5", name: "Karan Malhotra", phone: "+91 98862 44019", email: "karan.m@example.com", lastVisit: "Today, 7:58 PM", loyaltyTier: "Watchlist" },
+  { id: "c-6", name: "Neha Rao", phone: "+91 98455 21904", email: "neha.r@example.com", lastVisit: "Today, 7:49 PM", loyaltyTier: "Regular" },
+  { id: "c-7", name: "Arjun Kulkarni", phone: "+91 98451 66102", email: "arjun.k@example.com", lastVisit: "Today, 7:41 PM", loyaltyTier: "Standard" },
+  { id: "c-8", name: "Sneha Iyer", phone: "+91 99160 88214", email: "sneha.i@example.com", lastVisit: "Yesterday, 7:22 PM", loyaltyTier: "Regular" },
+  { id: "c-9", name: "Meera Krishnan", phone: "+91 98800 90231", email: "meera.k@example.com", lastVisit: "3 days ago", loyaltyTier: "VIP" },
+  { id: "c-10", name: "Siddharth Rao", phone: "+91 99801 12456", email: "siddharth.r@example.com", lastVisit: "9 days ago", loyaltyTier: "Watchlist" },
+];
+
+export const FRAUD_DECISION_HISTORY = [
+  {
+    id: "fd-1",
+    orderId: "DS-1038",
+    decision: "Rejected",
+    riskScore: 69,
+    note: "Device GPS stayed 3.4 km away across two OTP failures.",
+    reviewer: "Admin Owner",
+    decidedAt: minsAgo(48),
+  },
+  {
+    id: "fd-2",
+    orderId: "DS-1033",
+    decision: "Rejected",
+    riskScore: 74,
+    note: "Duplicate burst orders from same unverified device.",
+    reviewer: "Admin Owner",
+    decidedAt: minsAgo(12940),
+  },
+];
+
+export const STAFF_MEMBERS = [
+  { id: "st-1", name: "Admin Owner", role: "Owner", email: "admin@dinesync.in", phone: "+91 98450 10001", shift: "All day", active: true },
+  { id: "st-2", name: "Kavita Menon", role: "Manager", email: "kavita@dinesync.in", phone: "+91 98450 10002", shift: "Evening", active: true },
+  { id: "st-3", name: "Devendra Singh", role: "Chef", email: "devendra@dinesync.in", phone: "+91 98450 10003", shift: "Evening", active: true },
+  { id: "st-4", name: "Ritu Verma", role: "Cashier", email: "ritu@dinesync.in", phone: "+91 98450 10004", shift: "Morning", active: true },
+  { id: "st-5", name: "Sameer Khan", role: "Server", email: "sameer@dinesync.in", phone: "+91 98450 10005", shift: "Evening", active: true },
+];
+
+export const DEFAULT_SETTINGS = {
+  restaurantName: "The Urban Spoon",
+  branch: "Indiranagar",
+  address: "12th Main Road, HAL 2nd Stage, Indiranagar, Bengaluru 560038",
+  phone: "+91 80 4123 8890",
+  gstin: "29AABCU9603R1ZM",
+  taxRate: 5,
+  kdsDelayThresholdMins: 15,
+  notifications: {
+    fraudAlerts: true,
+    lowStockAlerts: true,
+    delayedOrderAlerts: true,
+    dailyDigest: false,
+  },
+};
 
 export const SYSTEM_SERVICES = [
   { id: "ordering", name: "Ordering", status: "Online" },

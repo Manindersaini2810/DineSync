@@ -18,8 +18,8 @@ export function PopularDishes({ dishes = [] }) {
         {dishes.map((dish, idx) => {
           const share = Math.round((dish.orders / maxOrders) * 100);
           return (
-            <li key={dish.id} className="flex items-center gap-3.5 px-5 py-3">
-              <span className="w-5 font-display text-base font-medium text-muted tabular-nums">
+            <li key={dish.id} className="group flex items-center gap-3.5 px-5 py-3 transition-colors duration-150 hover:bg-hover-surface/70">
+              <span className="w-5 font-display text-base font-medium text-muted tabular-nums transition-colors duration-150 group-hover:text-lime">
                 {idx + 1}.
               </span>
 
@@ -29,7 +29,7 @@ export function PopularDishes({ dishes = [] }) {
                 width={48}
                 height={48}
                 className={cn(
-                  "h-12 w-12 shrink-0 rounded-md border border-border object-cover",
+                  "h-12 w-12 shrink-0 rounded-md border border-border object-cover transition-colors duration-150 group-hover:border-lime-ring",
                   !dish.available && "opacity-45 grayscale"
                 )}
               />

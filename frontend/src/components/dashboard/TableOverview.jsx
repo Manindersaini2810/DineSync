@@ -1,5 +1,6 @@
 import React, { Suspense, lazy, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { HoloSurface } from "@/components/ui/holo-surface";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
@@ -126,7 +127,8 @@ export function TableOverview({ tables = [], selectedTable = null, onSelectTable
                           : "w-[calc(50%-6px)] sm:w-[168px]";
 
                     return (
-                      <button
+                      <HoloSurface
+                        as="button"
                         key={t.id}
                         type="button"
                         onClick={() => onSelectTable?.(selected ? null : t.number)}
@@ -186,7 +188,7 @@ export function TableOverview({ tables = [], selectedTable = null, onSelectTable
                           </span>
                           <div className="flex gap-1">{dots.bottom}</div>
                         </div>
-                      </button>
+                      </HoloSurface>
                     );
                   })}
                 </div>

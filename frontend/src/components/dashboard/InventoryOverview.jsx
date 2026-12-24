@@ -1,6 +1,8 @@
 import React from "react";
+import { AlertCircle, AlertTriangle } from "lucide-react";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { PopText } from "@/components/ui/curtain-heading";
 import { cn } from "@/lib/utils";
 
 export function InventoryOverview({ items = [], onReorder }) {
@@ -8,33 +10,35 @@ export function InventoryOverview({ items = [], onReorder }) {
 
   return (
     <Card aria-label="Inventory" className="flex h-full flex-col overflow-hidden">
-      <CardHeader className="flex-row items-center justify-between gap-2 space-y-0 border-b border-border px-4 py-3 sm:px-5">
-        <CardTitle>Inventory</CardTitle>
-        <span className="text-[11px] text-muted tabular-nums">
-          {alertCount} low or critical
+      <CardHeader className="flex-row items-center justify-between gap-2 space-y-0 border-b border-border">
+        <CardTitle>Prep sheet stock</CardTitle>
+        <span className="text-xs text-muted tabular-nums">
+          {alertCount} need reorder
         </span>
       </CardHeader>
 
-      <div className="flex-1 divide-y divide-border/70">
+      <div className="flex-1 divide-y divide-border/80">
         {items.map((item) => {
           const pct = Math.min(100, Math.round((item.qty / item.max) * 100));
+          const reorderPct = Math.min(100, Math.round((item.reorderLevel / item.max) * 100));
           const needsReorder = item.status === "Low" || item.status === "Critical";
 
           return (
-            <div key={item.id} className="space-y-1.5 px-4 py-2.5 sm:px-5">
-              <div className="flex items-center justify-between gap-2 text-xs">
+            <div key={item.id} className="space-y-2 px-5 py-3.5">
+              <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="font-medium text-foreground truncate">{item.name}</p>
-                  <p className="text-[11px] text-dim tabular-nums">
-                    {item.qty} {item.unit} left, reorder at {item.reorderLevel}{" "}
-                    {item.unit}
-                  </p>
+                  <PopText tag="p" className="font-medium text-[13px] text-foreground truncate">
+                    {item.name}
+                  </PopText>
+                  <PopText tag="p" className="text-[11px] text-muted tabular-nums">
+                    {`${item.qty} ${item.unit} left, reorder at ${item.reorderLevel} ${item.unit}`}
+                  </PopText>
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex items-center gap-2.5 shrink-0">
                   <span
                     className={cn(
-                      "text-[11px] font-medium",
+                      "inline-flex items-center gap-1 text-[11px] font-medium",
                       item.status === "Critical"
                         ? "text-danger"
                         : item.status === "Low"
@@ -42,16 +46,22 @@ export function InventoryOverview({ items = [], onReorder }) {
                           : "text-muted"
                     )}
                   >
+                    {item.status === "Critical" && (
+                      <AlertCircle className="h-3 w-3 shrink-0" aria-hidden="true" />
+                    )}
+                    {item.status === "Low" && (
+                      <AlertTriangle className="h-3 w-3 shrink-0" aria-hidden="true" />
+                    )}
                     {item.status}
                   </span>
 
                   {needsReorder && (
                     <Button
-                      variant="secondary"
+                      variant={item.reordered ? "secondary" : "default"}
                       size="sm"
                       disabled={Boolean(item.reordered)}
                       onClick={() => onReorder?.(item)}
-                      className="h-6 px-2 text-[11px]"
+                      className="h-7 px-2.5 text-[11px]"
                     >
                       {item.reordered ? "Ordered" : "Reorder"}
                     </Button>
@@ -59,7 +69,8 @@ export function InventoryOverview({ items = [], onReorder }) {
                 </div>
               </div>
 
-              <div className="h-1 w-full overflow-hidden rounded-full bg-raised">
+              {/* Stock bar with physical reorder-threshold tick */}
+              <div className="relative h-2 w-full overflow-hidden rounded-full bg-raised">
                 <div
                   className={cn(
                     "h-full rounded-full",
@@ -67,9 +78,15 @@ export function InventoryOverview({ items = [], onReorder }) {
                       ? "bg-danger"
                       : item.status === "Low"
                         ? "bg-warning"
-                        : "bg-primary"
+                        : "bg-lime"
                   )}
                   style={{ width: `${pct}%` }}
+                />
+                <span
+                  aria-hidden="true"
+                  title={`Reorder threshold: ${item.reorderLevel} ${item.unit}`}
+                  className="absolute inset-y-0 w-0.5 bg-foreground/60"
+                  style={{ left: `${reorderPct}%` }}
                 />
               </div>
             </div>

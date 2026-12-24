@@ -1,6 +1,7 @@
 import * as React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
+import { CurtainHeading } from "@/components/ui/curtain-heading";
 import { cn } from "@/lib/utils";
 
 const Dialog = DialogPrimitive.Root;
@@ -54,21 +55,33 @@ const DialogFooter = ({ className, ...props }) => (
 );
 DialogFooter.displayName = "DialogFooter";
 
-const DialogTitle = React.forwardRef(({ className, ...props }, ref) => (
+const DialogTitle = React.forwardRef(({ className, children, ...props }, ref) => (
   <DialogPrimitive.Title
     ref={ref}
-    className={cn("text-base font-semibold tracking-tight text-foreground", className)}
+    className={cn("font-display text-xl font-normal tracking-[-0.015em] text-foreground", className)}
     {...props}
-  />
+  >
+    {typeof children === "string" ? (
+      <CurtainHeading tag="span">{children}</CurtainHeading>
+    ) : (
+      children
+    )}
+  </DialogPrimitive.Title>
 ));
 DialogTitle.displayName = DialogPrimitive.Title.displayName;
 
-const DialogDescription = React.forwardRef(({ className, ...props }, ref) => (
+const DialogDescription = React.forwardRef(({ className, children, ...props }, ref) => (
   <DialogPrimitive.Description
     ref={ref}
     className={cn("text-xs text-muted", className)}
     {...props}
-  />
+  >
+    {typeof children === "string" ? (
+      <CurtainHeading tag="span">{children}</CurtainHeading>
+    ) : (
+      children
+    )}
+  </DialogPrimitive.Description>
 ));
 DialogDescription.displayName = DialogPrimitive.Description.displayName;
 

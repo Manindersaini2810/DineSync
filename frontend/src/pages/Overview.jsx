@@ -28,22 +28,18 @@ gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 function OverviewSkeleton() {
   return (
-    <div className="space-y-5" aria-busy="true" aria-label="Loading overview">
+    <div className="space-y-6" aria-busy="true" aria-label="Loading overview">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-2">
-          <Skeleton className="h-7 w-56" />
-          <Skeleton className="h-3.5 w-72" />
+          <Skeleton className="h-9 w-64" />
+          <Skeleton className="h-4 w-80" />
         </div>
-        <Skeleton className="h-8 w-64" />
+        <Skeleton className="h-9 w-72" />
       </div>
-      <Skeleton className="h-28 w-full" />
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <Skeleton className="h-[320px] lg:col-span-8" />
-        <Skeleton className="h-[320px] lg:col-span-4" />
-      </div>
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+      <Skeleton className="h-44 w-full" />
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         <Skeleton className="h-[340px] lg:col-span-8" />
-        <Skeleton className="h-[340px] lg:col-span-4" />
+        <Skeleton className="h-[300px] lg:col-span-4" />
       </div>
     </div>
   );
@@ -77,7 +73,6 @@ export function Overview() {
 
   useEffect(() => () => window.clearTimeout(toastTimerRef.current), []);
 
-  // Apply queued or immediate actions once (idempotent!)
   const applyAction = useCallback((action) => {
     setData((prev) => {
       if (!prev) return prev;
@@ -149,7 +144,6 @@ export function Overview() {
 
   const sync = useSyncQueue(applyAction, notify);
 
-  // Initial bootstrap: restaurants & date filters
   useEffect(() => {
     let active = true;
     Promise.all([getRestaurants(), getDateFilters()]).then(([rests, filters]) => {
@@ -163,7 +157,6 @@ export function Overview() {
     };
   }, []);
 
-  // Load overview data whenever restaurant or date range changes
   const loadOverview = useCallback(async () => {
     if (!selectedRestaurant) return;
     setLoading(true);
@@ -185,7 +178,6 @@ export function Overview() {
     loadOverview();
   }, [loadOverview]);
 
-  // One-time subtle mount entrance (never hides content or delays filter switches)
   const enteredRef = useRef(false);
   useGSAP(
     () => {
@@ -194,11 +186,11 @@ export function Overview() {
 
       gsap.fromTo(
         ".ds-enter",
-        { y: 8 },
+        { y: 10 },
         {
           y: 0,
-          duration: 0.28,
-          stagger: 0.04,
+          duration: 0.3,
+          stagger: 0.05,
           ease: "power2.out",
           clearProps: "transform",
         }
@@ -209,23 +201,17 @@ export function Overview() {
 
   const handleApprove = (orderId) => {
     const res = sync.dispatchAction({ type: "APPROVE_ORDER", orderId });
-    if (!res.queued) {
-      notify(`${orderId} approved to kitchen.`);
-    }
+    if (!res.queued) notify(`${orderId} approved to kitchen.`);
   };
 
   const handleReject = (orderId) => {
     const res = sync.dispatchAction({ type: "REJECT_ORDER", orderId });
-    if (!res.queued) {
-      notify(`${orderId} rejected.`);
-    }
+    if (!res.queued) notify(`${orderId} rejected.`);
   };
 
   const handleUpdateStatus = (orderId, status) => {
     const res = sync.dispatchAction({ type: "UPDATE_STATUS", orderId, status });
-    if (!res.queued) {
-      notify(`${orderId} marked ${status.toLowerCase()}.`);
-    }
+    if (!res.queued) notify(`${orderId} marked ${status.toLowerCase()}.`);
   };
 
   const handleMarkRead = (id) => {
@@ -314,14 +300,14 @@ export function Overview() {
       layoutKey={`${loading}-${activeRange}-${selectedRestaurant?.id}-${pendingFraudCount}`}
       onLogout={() => notify("Signed out (demo session).")}
     >
-      <div ref={scopeRef} className="space-y-5">
+      <div ref={scopeRef} className="space-y-6">
         {loading && !data ? (
           <OverviewSkeleton />
         ) : error ? (
           <ErrorState description={error} onRetry={loadOverview} />
         ) : data ? (
           <>
-            {/* 1. Greeting & date filter */}
+            {/* 1. Editorial greeting & Hairline UI gliding date control */}
             <WelcomeSection
               dateFilters={dateFilters}
               activeRange={activeRange}
@@ -329,28 +315,15 @@ export function Overview() {
                 setActiveRange(range);
                 setSelectedTable(null);
               }}
-              restaurantName={`${data.restaurant.name} · ${data.restaurant.branch}`}
+              restaurantName={`${data.restaurant.name}, ${data.restaurant.branch}`}
               pendingReviewCount={pendingFraudCount}
             />
 
-            {/* 2. Continuous KPI strip */}
+            {/* 2. Service summary ledger (sales curve + 3-row printed tally) */}
             <StatCard kpi={data.kpi} rangeLabel={activeRangeLabel} />
 
-            {/* 3. Revenue (8) & Order Distribution (4) */}
-            <div className="ds-enter grid grid-cols-1 gap-4 lg:grid-cols-12">
-              <div className="lg:col-span-8 min-w-0">
-                <RevenueChart revenueSeries={data.revenueSeries} />
-              </div>
-              <div className="lg:col-span-4 min-w-0">
-                <OrderDistribution
-                  distribution={data.distribution}
-                  totalOrders={data.kpi.orders}
-                />
-              </div>
-            </div>
-
-            {/* 4. Recent Orders (8) & Fraud Queue (4) — do NOT stretch to match */}
-            <div className="ds-reveal grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
+            {/* 3. Rush first: Live Orders (8) & Held-for-Review Ticket Slip (4) */}
+            <div className="ds-enter grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
               <div className="lg:col-span-8 min-w-0">
                 <RecentOrders
                   orders={data.orders}
@@ -378,7 +351,7 @@ export function Overview() {
               </div>
             </div>
 
-            {/* 5. Unified Dining Floor (Plan / 3D toggle) */}
+            {/* 4. Architectural Dining Floor (proportional Plan / 3D toggle) */}
             <div className="ds-reveal">
               <TableOverview
                 tables={data.tables}
@@ -387,28 +360,40 @@ export function Overview() {
               />
             </div>
 
-            {/* 6. Popular Dishes (5), Inventory (4), Service Status (3) */}
-            <div className="ds-reveal grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-12">
-              <div className="lg:col-span-5 min-w-0">
-                <PopularDishes dishes={data.dishes} />
+            {/* 5. Sales Trend (8) & Order Mix (4) */}
+            <div className="ds-reveal grid grid-cols-1 gap-5 lg:grid-cols-12">
+              <div className="lg:col-span-8 min-w-0">
+                <RevenueChart revenueSeries={data.revenueSeries} />
               </div>
               <div className="lg:col-span-4 min-w-0">
-                <InventoryOverview items={data.inventory} onReorder={handleReorder} />
-              </div>
-              <div className="md:col-span-2 lg:col-span-3 min-w-0">
-                <SystemHealth
-                  services={data.services}
-                  syncState={sync.syncState}
-                  pendingCount={sync.pendingCount}
-                  lastSyncedAt={sync.lastSyncedAt}
+                <OrderDistribution
+                  distribution={data.distribution}
+                  totalOrders={data.kpi.orders}
                 />
               </div>
             </div>
+
+            {/* 6. Kitchen & Prep Split: Popular Dishes (6) & Stock Prep Sheet (6) */}
+            <div className="ds-reveal grid grid-cols-1 gap-5 lg:grid-cols-12">
+              <div className="lg:col-span-6 min-w-0">
+                <PopularDishes dishes={data.dishes} />
+              </div>
+              <div className="lg:col-span-6 min-w-0">
+                <InventoryOverview items={data.inventory} onReorder={handleReorder} />
+              </div>
+            </div>
+
+            {/* 7. Quiet Shift Status Rail directly on the Midnight Black base */}
+            <SystemHealth
+              services={data.services}
+              syncState={sync.syncState}
+              pendingCount={sync.pendingCount}
+              lastSyncedAt={sync.lastSyncedAt}
+            />
           </>
         ) : null}
       </div>
 
-      {/* Order Details Modal */}
       <OrderDetailsModal
         order={modalOrder}
         open={Boolean(modalOrder)}
@@ -428,12 +413,11 @@ export function Overview() {
         }}
       />
 
-      {/* Minimal status toast */}
       {toast && (
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-4 right-4 z-50 rounded-md border border-border bg-raised px-3.5 py-2 text-xs text-foreground"
+          className="fixed bottom-4 right-4 z-50 rounded-md border border-lime/45 bg-raised px-4 py-2.5 text-xs font-medium text-foreground shadow-popover"
         >
           {toast}
         </div>

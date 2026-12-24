@@ -35,7 +35,7 @@ export function OrderDetailsModal({
     order.orderStatus === "Held" || order.orderStatus === "Rejected"
       ? "bg-danger"
       : order.orderStatus === "Ready" || order.orderStatus === "Served"
-        ? "bg-primary"
+        ? "bg-lime"
         : "bg-warning";
 
   return (

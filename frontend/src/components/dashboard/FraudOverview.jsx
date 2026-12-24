@@ -1,14 +1,15 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { AlertTriangle, Check, ChevronDown, Clock, X } from "lucide-react";
+import { AlertTriangle, Check, ChevronDown, Clock, ShieldCheck, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/common/EmptyState";
+import { PopText } from "@/components/ui/curtain-heading";
 import { formatINR } from "@/utils/formatters";
 import { cn } from "@/lib/utils";
 
 /**
- * Priority fraud review queue.
+ * Security check ticket slip — feels like a real pass/review ticket rather than a generic widget.
  * Shows at most 2 cases; only the first is expanded by default.
  */
 export function FraudOverview({
@@ -29,32 +30,41 @@ export function FraudOverview({
 
   return (
     <Card aria-label="Fraud review queue" className="overflow-hidden">
-      <CardHeader className="flex-row items-center justify-between gap-2 space-y-0 border-b border-border px-4 py-3 sm:px-5">
-        <CardTitle>Fraud review</CardTitle>
+      <CardHeader className="flex-row items-center justify-between gap-2 space-y-0 border-b border-border">
+        <div className="flex items-center gap-2">
+          <CardTitle>Held for review</CardTitle>
+        </div>
         <Link
           to="/fraud"
-          className="text-[11px] font-medium text-muted hover:text-foreground transition-colors"
+          className="text-xs font-medium text-lime hover:underline"
         >
           View all
         </Link>
       </CardHeader>
 
-      {/* Compact summary row */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 px-4 py-2 text-[11px] tabular-nums sm:px-5">
-        <div className="flex items-center gap-3 text-muted">
-          <span>
-            <strong className="font-semibold text-foreground">{summary?.verified ?? 82}</strong>{" "}
-            verified
-          </span>
-          <span>
-            <strong className="font-semibold text-danger">{summary?.suspicious ?? 4}</strong>{" "}
-            suspicious
-          </span>
+      {/* Quiet shift tally */}
+      <div className="grid grid-cols-3 divide-x divide-border border-b border-border text-center text-xs tabular-nums">
+        <div className="py-3 px-2">
+          <p className="font-display text-xl font-normal leading-none text-foreground">
+            {summary?.verified ?? 82}
+          </p>
+          <p className="mt-1 text-[11px] text-dim">Verified</p>
         </div>
-        <span className="text-muted">Avg risk {summary?.avgRisk ?? 18}/100</span>
+        <div className="py-3 px-2">
+          <p className="font-display text-xl font-normal leading-none text-danger">
+            {summary?.suspicious ?? 4}
+          </p>
+          <p className="mt-1 text-[11px] text-dim">Flagged</p>
+        </div>
+        <div className="py-3 px-2">
+          <p className="font-display text-xl font-normal leading-none text-foreground">
+            {summary?.avgRisk ?? 18}
+          </p>
+          <p className="mt-1 text-[11px] text-dim">Avg risk</p>
+        </div>
       </div>
 
-      {/* Up to 2 fraud cases */}
+      {/* Ticket stack */}
       <div className="divide-y divide-border/80">
         {queue.length === 0 ? (
           <EmptyState
@@ -74,7 +84,7 @@ export function FraudOverview({
                   type="button"
                   onClick={() => setExpandedId(order.id)}
                   className={cn(
-                    "flex w-full items-center justify-between gap-2 px-4 py-3 text-left text-xs transition-colors hover:bg-raised/60 sm:px-5",
+                    "flex w-full items-center justify-between gap-2 px-5 py-3 text-left text-xs transition-colors hover:bg-raised/70",
                     highlightId === order.id && "ds-alert-flash"
                   )}
                 >
@@ -87,13 +97,17 @@ export function FraudOverview({
                     </span>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    <span
-                      className={cn(
-                        "font-semibold tabular-nums",
-                        highRisk ? "text-danger" : "text-warning"
-                      )}
-                    >
-                      {order.riskScore}/100
+                    <span className="inline-flex items-center gap-1 font-semibold tabular-nums">
+                      <AlertTriangle
+                        className={cn(
+                          "h-3 w-3 shrink-0",
+                          highRisk ? "text-danger" : "text-warning"
+                        )}
+                        aria-hidden="true"
+                      />
+                      <span className={highRisk ? "text-danger" : "text-warning"}>
+                        {order.riskScore}/100
+                      </span>
                     </span>
                     <ChevronDown className="h-3.5 w-3.5 text-dim" />
                   </div>
@@ -105,26 +119,21 @@ export function FraudOverview({
               <div
                 key={order.id}
                 className={cn(
-                  "px-4 py-3.5 space-y-2.5 sm:px-5",
+                  "bg-lime-soft border-l-[3px] border-l-lime px-5 py-4 space-y-3",
                   highlightId === order.id && "ds-alert-flash"
                 )}
               >
-                <div className="flex items-start justify-between gap-2">
+                <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => onViewOrder?.(order)}
-                        className="text-sm font-semibold text-foreground hover:underline tabular-nums"
-                      >
-                        {order.id}
-                      </button>
-                      <span className="text-[11px] text-muted tabular-nums">
-                        {order.table} ({formatINR(order.amount)})
-                      </span>
-                    </div>
-                    <p className="mt-0.5 text-[11px] text-muted">
-                      {order.customer} at {order.time}
+                    <button
+                      type="button"
+                      onClick={() => onViewOrder?.(order)}
+                      className="font-mono text-sm font-medium leading-none text-foreground hover:underline tabular-nums"
+                    >
+                      {order.id}
+                    </button>
+                    <p className="mt-1 text-xs text-muted tabular-nums">
+                      {order.customer}, {order.table} ({formatINR(order.amount)})
                     </p>
                   </div>
 
@@ -134,18 +143,18 @@ export function FraudOverview({
                       highRisk ? "text-danger" : "text-warning"
                     )}
                   >
-                    <AlertTriangle className="h-3.5 w-3.5" />
+                    <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
                     {order.riskScore}/100
                   </span>
                 </div>
 
                 {order.reasons?.length > 0 && (
-                  <ul className="space-y-1 text-[11px] text-muted">
+                  <ul className="ds-ticket-rule pt-3 space-y-1.5 text-xs text-foreground">
                     {order.reasons.map((reason) => (
                       <li key={reason} className="flex items-start gap-2">
                         <span
                           className={cn(
-                            "mt-1.5 h-1 w-1 shrink-0 rounded-full",
+                            "mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full",
                             highRisk ? "bg-danger" : "bg-warning"
                           )}
                           aria-hidden="true"
@@ -156,32 +165,42 @@ export function FraudOverview({
                   </ul>
                 )}
 
-                {pendingSync ? (
-                  <div className="flex items-center gap-1.5 pt-0.5 text-[11px] font-medium text-warning">
-                    <Clock className="h-3.5 w-3.5" />
-                    Pending sync
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-2 pt-0.5">
-                    <Button size="sm" onClick={() => onApprove?.(order.id)}>
-                      <Check className="h-3 w-3" />
-                      Approve
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="danger"
-                      onClick={() => onReject?.(order.id)}
-                    >
-                      <X className="h-3 w-3" />
-                      Reject
-                    </Button>
-                  </div>
-                )}
+                <div className="ds-ticket-rule pt-3">
+                  {pendingSync ? (
+                    <div className="flex items-center gap-1.5 text-xs font-medium text-warning">
+                      <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                      Pending sync
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-2">
+                      <Button size="sm" onClick={() => onApprove?.(order.id)} className="flex-1 h-8">
+                        <Check className="h-3.5 w-3.5" />
+                        Approve
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="danger"
+                        onClick={() => onReject?.(order.id)}
+                        className="flex-1 h-8"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                        Reject
+                      </Button>
+                    </div>
+                  )}
+                </div>
               </div>
             );
           })
         )}
       </div>
+
+      {queue.length > 0 && (
+        <div className="flex items-center gap-1.5 border-t border-border bg-raised/50 px-5 py-2 text-[11px] text-muted">
+          <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-lime" aria-hidden="true" />
+          <PopText tag="span">Held orders stay off the kitchen screen until reviewed.</PopText>
+        </div>
+      )}
     </Card>
   );
 }

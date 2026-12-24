@@ -34,7 +34,6 @@ export function DashboardLayout({
   const scrollRef = useRef(null);
   const contentRef = useRef(null);
 
-  // Single Locomotive Scroll v5 instance driven by GSAP's ticker
   useEffect(() => {
     if (prefersReduced) return undefined;
 
@@ -104,7 +103,7 @@ export function DashboardLayout({
   }, [collapsed, layoutKey]);
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen bg-transparent text-foreground">
       <Sidebar
         collapsed={collapsed}
         onToggleCollapse={() => setCollapsed((c) => !c)}
@@ -131,16 +130,15 @@ export function DashboardLayout({
         onOpenMobileMenu={() => setMobileOpen(true)}
       />
 
-      {/* Instant margin shift avoids layout reflow frames across Recharts & Three.js */}
       <main
         className={cn(
-          "pt-14 min-h-screen",
-          collapsed ? "lg:ml-[60px]" : "lg:ml-[228px]"
+          "pt-16 min-h-screen",
+          collapsed ? "lg:ml-[64px]" : "lg:ml-[236px]"
         )}
       >
         <div
           ref={contentRef}
-          className="mx-auto w-full max-w-[1440px] px-4 py-5 sm:px-6 sm:py-6"
+          className="mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-7 sm:py-8"
         >
           {children}
         </div>

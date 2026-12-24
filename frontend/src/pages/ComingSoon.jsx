@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { CurtainHeading } from "@/components/ui/curtain-heading";
 import { getRestaurants } from "@/services/dashboardService";
 
 export function ComingSoon({ title = "Module", description }) {
@@ -32,13 +33,16 @@ export function ComingSoon({ title = "Module", description }) {
       onLogout={() => navigate("/")}
     >
       <Card className="flex min-h-[340px] flex-col items-start justify-center p-8 sm:p-12">
-        <h2 className="text-2xl font-semibold tracking-tight text-foreground">
+        <CurtainHeading
+          tag="h2"
+          className="font-display text-3xl font-normal tracking-[-0.02em] text-foreground"
+        >
           {title}
-        </h2>
-        <p className="mt-2 max-w-md text-sm text-muted">
+        </CurtainHeading>
+        <CurtainHeading tag="p" className="mt-2 max-w-md text-sm text-muted">
           {description ||
             `Only the Owner Overview screen is built in this release. ${title} connects to the backend API in the next milestone.`}
-        </p>
+        </CurtainHeading>
         <Button onClick={() => navigate("/")} className="mt-6">
           <ArrowLeft className="h-3.5 w-3.5" />
           Back to overview

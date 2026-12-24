@@ -1,60 +1,110 @@
-/* Hallmark · built: DineSync Owner Dashboard · theme: brand · redesign: polish · scope: app · surface: absolute */
-/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V4 · weakest: V, dark operational SaaS shell keeps exact owner brand colors and layout density; refined floor plan, mobile 360px access, zero work-delaying animations */
-/* Hallmark · waive 7b · surface: absolute · owner requires exact #0B0B0C background and #FFFFFF primary text for DineSync brand identity */
-/* Hallmark · answered F24 · menus, dialogs, and toast use a single crisp hairline border without wide shadows */
+/* Hallmark · built: DineSync Owner Dashboard · theme: brand · redesign: full · scope: app · surface: absolute */
+/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 · weakest: none; Resend-inspired stark obsidian minimalism with editorial weight-400 serif headings, hairline borders, and surgical Lime Green (#C6F432) accent */
+/* Hallmark · waive 7b · surface: absolute · owner specifies official #FFFFFF headings and #0B0B0C midnight black background */
 @import "tailwindcss";
 
 :root {
   color-scheme: dark;
-  --background: #0B0B0C;
-  --foreground: #FFFFFF;
-  --card: #171719;
-  --raised: #202023;
-  --hover-surface: #2A2A2F;
-  --border: #303034;
-  --border-strong: #46464C;
+
+  /* Official DineSync primary brand colors */
+  --midnight: #0B0B0C;
+  --pure-white: #FFFFFF;
+  --lime: #C6F432;
+  --lime-hover: #B8E628;
+  --lime-soft: rgba(198, 244, 50, 0.08);
+  --lime-ring: rgba(198, 244, 50, 0.34);
+  --on-lime: #0B0B0C;
+
+  /* Resend-style subtle elevation & hairline borders floating over the live Flow Wave */
+  --card: #111113;
+  --sheet-bg: rgba(17, 17, 19, 0.86);
+  --chrome-bg: rgba(11, 11, 12, 0.84);
+  --wave-scrim: rgba(2, 12, 7, 0.24);
+  --raised: #171719;
+  --hover-surface: #1F1F22;
+  --border: rgba(255, 255, 255, 0.085);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --border-specular: rgba(255, 255, 255, 0.055);
   --muted: #A1A1AA;
   --dim: #71717A;
-  --grid: #252529;
+
+  /* Semantic aliases */
+  --background: var(--midnight);
+  --foreground: var(--pure-white);
+  --primary: var(--lime);
+  --primary-hover: var(--lime-hover);
+  --primary-foreground: var(--on-lime);
+
+  /* Charts & dining floor */
+  --grid: rgba(255, 255, 255, 0.06);
   --chart-prev: #52525B;
-  --primary: #C6F432;
-  --primary-hover: #B8E529;
-  --primary-foreground: #0B0B0C;
+  --donut-takeaway: #E4E4E7;
+  --donut-online: #3F3F46;
+  --table-open: #131316;
+
+  /* Semantic status */
+  --success: #C6F432;
   --warning: #F59E0B;
+  --warning-soft: rgba(245, 158, 11, 0.1);
+  --warning-stripe: rgba(245, 158, 11, 0.22);
   --danger: #EF4444;
   --danger-hover: #DC2626;
-  --danger-soft: rgba(239, 68, 68, 0.08);
-  --danger-flash: rgba(239, 68, 68, 0.16);
-  --overlay: rgba(0, 0, 0, 0.72);
+  --danger-soft: rgba(239, 68, 68, 0.1);
+  --danger-flash: rgba(239, 68, 68, 0.2);
+  --overlay: rgba(0, 0, 0, 0.78);
+  --shadow-popover: 0 16px 40px rgba(0, 0, 0, 0.65);
+
+  /* Resend typography pairing: light editorial serif display + clean Inter UI */
+  --font-display: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --ease-throw: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @theme inline {
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-sans: var(--font-sans);
+  --font-display: var(--font-display);
+  --font-mono: var(--font-mono);
+
+  --color-midnight: var(--midnight);
+  --color-lime: var(--lime);
+  --color-lime-hover: var(--lime-hover);
+  --color-lime-soft: var(--lime-soft);
+  --color-lime-ring: var(--lime-ring);
+  --color-on-lime: var(--on-lime);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
+  --color-chrome: var(--chrome-bg);
   --color-raised: var(--raised);
   --color-hover-surface: var(--hover-surface);
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
   --color-muted: var(--muted);
   --color-dim: var(--dim);
-  --color-grid: var(--grid);
-  --color-chart-prev: var(--chart-prev);
+
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
+
+  --color-grid: var(--grid);
+  --color-chart-prev: var(--chart-prev);
+  --color-table-open: var(--table-open);
+
+  --color-success: var(--success);
   --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
   --color-danger: var(--danger);
   --color-danger-hover: var(--danger-hover);
   --color-danger-soft: var(--danger-soft);
   --color-overlay: var(--overlay);
 
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
+  --shadow-popover: var(--shadow-popover);
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
 }
 
 @layer base {
@@ -64,7 +114,7 @@
 
   html {
     color-scheme: dark;
-    background-color: var(--background);
+    background-color: var(--midnight);
     color: var(--foreground);
     font-family: var(--font-sans);
     overflow-x: clip;
@@ -73,8 +123,9 @@
 
   body {
     margin: 0;
-    background-color: var(--background);
+    background-color: var(--midnight);
     color: var(--foreground);
+    font-family: var(--font-sans);
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     -webkit-font-smoothing: antialiased;
     overflow-x: clip;
@@ -87,18 +138,52 @@
   }
 
   ::selection {
-    background-color: var(--primary);
-    color: var(--primary-foreground);
+    background-color: var(--lime);
+    color: var(--on-lime);
   }
 
   :focus-visible {
-    outline: 2px solid var(--primary);
+    outline: 2px solid var(--lime);
     outline-offset: 2px;
   }
 }
 
+.font-display {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  letter-spacing: -0.02em;
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Resend-style obsidian surface with 1px hairline border + whisper top specular rim */
+.ds-sheet {
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background-color: var(--sheet-bg);
+  color: var(--foreground);
+  box-shadow: inset 0 1px 0 var(--border-specular);
+}
+
+.ds-wave-scrim {
+  background-color: var(--wave-scrim);
+}
+
+.ds-ticket-rule {
+  border-top: 1px dashed var(--border-strong);
+}
+
+/* Reserved table pattern — subtle amber diagonal stripes on dark surface */
+.ds-reserved-stripe {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--warning-stripe),
+    var(--warning-stripe) 3px,
+    var(--card) 3px,
+    var(--card) 7px
+  );
 }
 
 @keyframes ds-alert-flash {
@@ -137,23 +222,37 @@
   }
 }
 
-/* Native dark scrollbars */
+@keyframes ds-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.ds-menu-content[data-state="open"] {
+  animation: ds-menu-in 150ms var(--ease-throw);
+}
+
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--background);
+  background: var(--midnight);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--border);
+  background: var(--border-strong);
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--border-strong);
+  background: var(--muted);
 }
 
 @media (prefers-reduced-motion: reduce) {

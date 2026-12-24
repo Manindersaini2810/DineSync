@@ -1,3 +1,5 @@
+// Radix DropdownMenu enhanced with Hairline UI entry rise & dark-surface tokens.
+
 import * as React from "react";
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
 import { cn } from "@/lib/utils";
@@ -15,7 +17,7 @@ const DropdownMenuContent = React.forwardRef(
         sideOffset={sideOffset}
         data-lenis-prevent
         className={cn(
-          "z-50 min-w-[10rem] overflow-hidden rounded-lg border border-border bg-raised p-1 text-foreground",
+          "ds-menu-content z-50 min-w-[10.5rem] overflow-hidden rounded-lg border border-border-strong bg-raised p-1 text-foreground shadow-popover",
           className
         )}
         {...props}
@@ -29,7 +31,7 @@ const DropdownMenuItem = React.forwardRef(({ className, ...props }, ref) => (
   <DropdownMenuPrimitive.Item
     ref={ref}
     className={cn(
-      "relative flex cursor-pointer select-none items-center gap-2 rounded-md px-2.5 py-1.5 text-xs text-foreground outline-none transition-colors focus:bg-hover-surface data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+      "relative flex cursor-pointer select-none items-center gap-2 rounded-md px-2.5 py-2 text-xs text-foreground outline-none transition-colors focus:bg-hover-surface data-[highlighted]:bg-hover-surface data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
       className
     )}
     {...props}

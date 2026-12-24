@@ -52,9 +52,9 @@ export const KPI_BY_RANGE = {
       { hour: "9p", value: 3150 },
     ],
     distribution: [
-      { name: "Dine-in", value: 60, count: 52, color: "#C6F432" },
-      { name: "Takeaway", value: 25, count: 21, color: "#FFFFFF" },
-      { name: "Online", value: 15, count: 13, color: "#52525B" },
+      { name: "Dine-in", value: 60, count: 52, color: "var(--lime)" },
+      { name: "Takeaway", value: 25, count: 21, color: "var(--donut-takeaway)" },
+      { name: "Online", value: 15, count: 13, color: "var(--donut-online)" },
     ],
     fraud: {
       verified: 82,
@@ -86,9 +86,9 @@ export const KPI_BY_RANGE = {
       { hour: "9p", value: 2720 },
     ],
     distribution: [
-      { name: "Dine-in", value: 58, count: 46, color: "#C6F432" },
-      { name: "Takeaway", value: 27, count: 21, color: "#FFFFFF" },
-      { name: "Online", value: 15, count: 12, color: "#52525B" },
+      { name: "Dine-in", value: 58, count: 46, color: "var(--lime)" },
+      { name: "Takeaway", value: 27, count: 21, color: "var(--donut-takeaway)" },
+      { name: "Online", value: 15, count: 12, color: "var(--donut-online)" },
     ],
     fraud: {
       verified: 76,
@@ -117,9 +117,9 @@ export const KPI_BY_RANGE = {
       { hour: "Wed", value: 22089 },
     ],
     distribution: [
-      { name: "Dine-in", value: 62, count: 355, color: "#C6F432" },
-      { name: "Takeaway", value: 23, count: 132, color: "#FFFFFF" },
-      { name: "Online", value: 15, count: 85, color: "#52525B" },
+      { name: "Dine-in", value: 62, count: 355, color: "var(--lime)" },
+      { name: "Takeaway", value: 23, count: 132, color: "var(--donut-takeaway)" },
+      { name: "Online", value: 15, count: 85, color: "var(--donut-online)" },
     ],
     fraud: {
       verified: 551,
@@ -145,9 +145,9 @@ export const KPI_BY_RANGE = {
       { hour: "W4", value: 190700 },
     ],
     distribution: [
-      { name: "Dine-in", value: 61, count: 1414, color: "#C6F432" },
-      { name: "Takeaway", value: 24, count: 556, color: "#FFFFFF" },
-      { name: "Online", value: 15, count: 348, color: "#52525B" },
+      { name: "Dine-in", value: 61, count: 1414, color: "var(--lime)" },
+      { name: "Takeaway", value: 24, count: 556, color: "var(--donut-takeaway)" },
+      { name: "Online", value: 15, count: 348, color: "var(--donut-online)" },
     ],
     fraud: {
       verified: 2244,

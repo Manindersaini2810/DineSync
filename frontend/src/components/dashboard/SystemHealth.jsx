@@ -1,6 +1,6 @@
 import React from "react";
-import { Card, CardHeader, CardTitle } from "@/components/ui/card";
-import { cn } from "@/lib/utils";
+import { AlertTriangle, CheckCircle2, RefreshCw } from "lucide-react";
+import { PopText } from "@/components/ui/curtain-heading";
 
 function formatSyncTime(date) {
   if (!date) return "Just now";
@@ -10,6 +10,9 @@ function formatSyncTime(date) {
   }).format(date);
 }
 
+/**
+ * Quiet service status footer rail sitting directly on Midnight Black.
+ */
 export function SystemHealth({
   services = [],
   syncState = "synced",
@@ -17,13 +20,15 @@ export function SystemHealth({
   lastSyncedAt,
 }) {
   return (
-    <Card aria-label="Service status" className="flex h-full flex-col overflow-hidden">
-      <CardHeader className="flex-row items-center justify-between gap-2 space-y-0 border-b border-border px-4 py-3 sm:px-5">
-        <CardTitle>Service status</CardTitle>
-        <span className="text-[11px] text-muted">Demo data</span>
-      </CardHeader>
+    <footer
+      aria-label="Service status"
+      className="flex flex-col gap-3 border-t border-border pt-5 text-xs text-muted sm:flex-row sm:items-center sm:justify-between"
+    >
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+        <PopText tag="span" className="font-display text-sm font-medium text-foreground">
+          Service status
+        </PopText>
 
-      <ul className="flex-1 divide-y divide-border/70 text-xs">
         {services.map((svc) => {
           const isSync = svc.id === "sync";
           const label =
@@ -32,39 +37,38 @@ export function SystemHealth({
               : isSync && syncState === "syncing"
                 ? "Syncing"
                 : svc.status;
-
-          const isWarn =
-            isSync && (syncState === "offline" || syncState === "syncing");
+          const isWarn = isSync && (syncState === "offline" || syncState === "syncing");
 
           return (
-            <li
+            <span
               key={svc.id}
-              className="flex items-center justify-between gap-3 px-4 py-2.5 sm:px-5"
+              className="inline-flex items-center gap-1.5"
             >
-              <div className="min-w-0">
-                <p className="font-medium text-foreground truncate">{svc.name}</p>
-                {isSync && (
-                  <p className="text-[11px] text-muted tabular-nums">
-                    Last synced {formatSyncTime(lastSyncedAt)}, {pendingCount} pending
-                  </p>
-                )}
-              </div>
-
-              <span className="inline-flex shrink-0 items-center gap-1.5 text-[11px] text-muted">
-                <span
-                  className={cn(
-                    "h-1.5 w-1.5 rounded-full",
-                    isWarn ? "bg-warning" : "bg-primary"
-                  )}
-                  aria-hidden="true"
-                />
+              {isSync && syncState === "syncing" ? (
+                <RefreshCw className="h-3.5 w-3.5 animate-spin text-warning" aria-hidden="true" />
+              ) : isWarn ? (
+                <AlertTriangle className="h-3.5 w-3.5 text-warning" aria-hidden="true" />
+              ) : (
+                <CheckCircle2 className="h-3.5 w-3.5 text-lime" aria-hidden="true" />
+              )}
+              <span className="text-foreground">{svc.name}:</span>
+              <span className={isWarn ? "text-warning font-medium" : "text-muted"}>
                 {label}
               </span>
-            </li>
+              {isSync && (
+                <span className="text-dim tabular-nums">
+                  (last synced {formatSyncTime(lastSyncedAt)}, {pendingCount} pending)
+                </span>
+              )}
+            </span>
           );
         })}
-      </ul>
-    </Card>
+      </div>
+
+      <span className="shrink-0 text-[11px] text-dim">
+        Demo data
+      </span>
+    </footer>
   );
 }
 

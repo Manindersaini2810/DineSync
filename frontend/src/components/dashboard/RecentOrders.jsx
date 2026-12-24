@@ -1,7 +1,17 @@
 // Sortable column header pattern adapted from 21st.dev Data Table 01 (id 51541, Dashboardblocks) — restyled to DineSync tokens.
 
 import React, { useMemo, useState } from "react";
-import { ArrowDown, ArrowUp, ArrowUpDown, MoreHorizontal, X } from "lucide-react";
+import {
+  AlertCircle,
+  AlertTriangle,
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  CheckCircle2,
+  Clock,
+  MoreHorizontal,
+  X,
+} from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,13 +26,46 @@ import { formatINR } from "@/utils/formatters";
 
 const STATUS_TABS = ["All", "Held", "Preparing", "Ready", "Served", "Rejected"];
 
-const STATUS_DOT_CLASS = {
-  Held: "bg-danger",
-  Preparing: "bg-warning",
-  Ready: "bg-primary",
-  Served: "bg-muted",
-  Rejected: "bg-danger",
-};
+function StatusIndicator({ status, pendingSync }) {
+  if (pendingSync) {
+    return (
+      <span className="inline-flex items-center gap-1.5 font-medium text-warning">
+        <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        Pending sync
+      </span>
+    );
+  }
+  if (status === "Held" || status === "Rejected") {
+    return (
+      <span className="inline-flex items-center gap-1.5 font-medium text-danger">
+        <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        {status}
+      </span>
+    );
+  }
+  if (status === "Preparing") {
+    return (
+      <span className="inline-flex items-center gap-1.5 font-medium text-warning">
+        <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        Preparing
+      </span>
+    );
+  }
+  if (status === "Ready") {
+    return (
+      <span className="inline-flex items-center gap-1.5 font-medium text-lime">
+        <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        Ready
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex items-center gap-1.5 text-muted">
+      <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+      {status}
+    </span>
+  );
+}
 
 function SortHeader({ label, columnKey, sort, onToggle, align = "left" }) {
   const active = sort.key === columnKey;
@@ -37,7 +80,7 @@ function SortHeader({ label, columnKey, sort, onToggle, align = "left" }) {
       type="button"
       onClick={() => onToggle(columnKey)}
       className={cn(
-        "inline-flex items-center gap-1 text-[11px] font-medium transition-colors hover:text-foreground",
+        "inline-flex items-center gap-1 text-xs font-medium transition-colors hover:text-foreground",
         active ? "text-foreground" : "text-muted",
         align === "right" && "ml-auto flex-row-reverse"
       )}
@@ -105,22 +148,26 @@ export function RecentOrders({
 
   return (
     <Card aria-label="Recent orders" className="overflow-hidden">
-      <CardHeader className="flex-row flex-wrap items-center justify-between gap-2 space-y-0 border-b border-border px-4 py-3 sm:px-5">
-        <div className="flex flex-wrap items-center gap-2">
-          <CardTitle>Recent orders</CardTitle>
+      <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 space-y-0 border-b border-border">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <CardTitle>Live orders</CardTitle>
+          <span className="text-xs text-muted tabular-nums">
+            {filtered.length} shown
+          </span>
           {tableFilter && (
             <button
               type="button"
               onClick={onClearTableFilter}
-              className="inline-flex items-center gap-1 rounded-sm border border-border bg-raised px-2 py-0.5 text-[11px] text-foreground hover:border-primary"
+              className="inline-flex items-center gap-1 rounded-sm border border-lime/40 bg-lime-soft border-l-[3px] border-l-lime px-2 py-0.5 text-[11px] font-medium text-foreground hover:bg-raised"
             >
               Table {tableFilter}
-              <X className="h-3 w-3 text-muted" />
+              <X className="h-3 w-3 text-lime" />
             </button>
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-1">
+        {/* Underline editorial status tabs — visually distinct from boxed segmented controls */}
+        <div className="flex flex-wrap items-center gap-3 text-xs">
           {STATUS_TABS.map((status) => {
             const active = statusFilter === status;
             return (
@@ -130,10 +177,10 @@ export function RecentOrders({
                 onClick={() => setStatusFilter(status)}
                 aria-pressed={active}
                 className={cn(
-                  "rounded-sm px-2 py-0.5 text-[11px] transition-colors",
+                  "border-b-2 pb-1 transition-colors",
                   active
-                    ? "bg-raised text-foreground font-medium border border-border"
-                    : "text-muted hover:text-foreground border border-transparent"
+                    ? "border-lime font-semibold text-foreground"
+                    : "border-transparent text-muted hover:text-foreground"
                 )}
               >
                 {status}
@@ -152,37 +199,37 @@ export function RecentOrders({
             onAction={clearAllFilters}
           />
         ) : (
-          <table className="w-full min-w-[700px] border-collapse text-left text-xs">
+          <table className="w-full min-w-[700px] border-collapse text-left text-[13px]">
             <thead>
-              <tr className="border-b border-border text-[11px] font-medium text-muted">
-                <th className="py-2.5 pl-4 pr-2 sm:pl-5" aria-sort={ariaSortFor("id")}>
+              <tr className="border-b border-border text-xs font-medium text-muted">
+                <th className="py-3 pl-5 pr-2" aria-sort={ariaSortFor("id")}>
                   <SortHeader label="Order" columnKey="id" sort={sort} onToggle={toggleSort} />
                 </th>
-                <th className="py-2.5 px-2" aria-sort={ariaSortFor("customer")}>
+                <th className="py-3 px-2" aria-sort={ariaSortFor("customer")}>
                   <SortHeader
-                    label="Customer"
+                    label="Guest"
                     columnKey="customer"
                     sort={sort}
                     onToggle={toggleSort}
                   />
                 </th>
-                <th className="py-2.5 px-2">Table</th>
-                <th className="py-2.5 px-2">Items</th>
+                <th className="py-3 px-2">Table</th>
+                <th className="py-3 px-2">Items</th>
                 <th
-                  className="py-2.5 px-2 text-right"
+                  className="py-3 px-2 text-right"
                   aria-sort={ariaSortFor("amount")}
                 >
                   <SortHeader
-                    label="Amount"
+                    label="Check"
                     columnKey="amount"
                     sort={sort}
                     onToggle={toggleSort}
                     align="right"
                   />
                 </th>
-                <th className="py-2.5 px-2">Time</th>
-                <th className="py-2.5 px-2">Payment</th>
-                <th className="py-2.5 px-2" aria-sort={ariaSortFor("orderStatus")}>
+                <th className="py-3 px-2">Time</th>
+                <th className="py-3 px-2">Payment</th>
+                <th className="py-3 px-2" aria-sort={ariaSortFor("orderStatus")}>
                   <SortHeader
                     label="Status"
                     columnKey="orderStatus"
@@ -190,24 +237,27 @@ export function RecentOrders({
                     onToggle={toggleSort}
                   />
                 </th>
-                <th className="py-2.5 pl-2 pr-4 sm:pr-5 text-right">
+                <th className="py-3 pl-2 pr-5 text-right">
                   <span className="sr-only">Actions</span>
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border/70">
+            <tbody className="divide-y divide-border/75">
               {filtered.map((order) => {
                 const pendingSync = isOrderPendingSync?.(order.id);
                 const qtySum = order.items.reduce((s, i) => s + i.qty, 0);
+                const isHighlighted = order.table === tableFilter || order.orderStatus === "Held";
                 return (
                   <tr
                     key={order.id}
                     className={cn(
-                      "transition-colors hover:bg-raised/60",
-                      order.orderStatus === "Held" && "bg-danger-soft"
+                      "transition-colors",
+                      isHighlighted
+                        ? "bg-lime-soft border-l-[3px] border-l-lime"
+                        : "hover:bg-raised/70"
                     )}
                   >
-                    <td className="py-2.5 pl-4 pr-2 sm:pl-5 font-medium tabular-nums text-foreground whitespace-nowrap">
+                    <td className="py-3 pl-5 pr-2 font-mono text-xs font-medium tabular-nums text-foreground whitespace-nowrap">
                       <button
                         type="button"
                         onClick={() => onViewOrder?.(order)}
@@ -216,56 +266,47 @@ export function RecentOrders({
                         {order.id}
                       </button>
                     </td>
-                    <td className="py-2.5 px-2 text-foreground whitespace-nowrap">
+                    <td className="py-3 px-2 text-foreground whitespace-nowrap">
                       {order.customer}
                     </td>
-                    <td className="py-2.5 px-2 text-muted whitespace-nowrap">
+                    <td className="py-3 px-2 text-muted tabular-nums whitespace-nowrap">
                       {order.table}
                     </td>
-                    <td className="py-2.5 px-2 text-muted max-w-[160px] truncate">
+                    <td className="py-3 px-2 text-muted max-w-[165px] truncate">
                       {order.items[0]?.name}
-                      {qtySum > 1 ? `, ${qtySum} total` : ""}
+                      {qtySum > 1 ? ` +${qtySum - 1}` : ""}
                     </td>
-                    <td className="py-2.5 px-2 text-right font-medium text-foreground tabular-nums whitespace-nowrap">
+                    <td className="py-3 px-2 text-right font-semibold text-foreground tabular-nums whitespace-nowrap">
                       {formatINR(order.amount)}
                     </td>
-                    <td className="py-2.5 px-2 text-muted tabular-nums whitespace-nowrap">
+                    <td className="py-3 px-2 text-muted tabular-nums whitespace-nowrap">
                       {order.time}
                     </td>
-                    <td className="py-2.5 px-2 whitespace-nowrap">
-                      <span
-                        className={
-                          order.paymentStatus === "Paid"
-                            ? "text-muted"
-                            : order.paymentStatus === "Pending"
-                              ? "text-warning"
-                              : "text-danger"
-                        }
-                      >
-                        {order.paymentStatus}
-                      </span>
+                    <td className="py-3 px-2 whitespace-nowrap">
+                      {order.paymentStatus === "Pending" ? (
+                        <span className="inline-flex items-center gap-1 text-xs font-medium text-warning">
+                          <Clock className="h-3 w-3 shrink-0" aria-hidden="true" />
+                          Pending
+                        </span>
+                      ) : order.paymentStatus === "Refunded" ? (
+                        <span className="inline-flex items-center gap-1 text-xs font-medium text-danger">
+                          <AlertCircle className="h-3 w-3 shrink-0" aria-hidden="true" />
+                          Refunded
+                        </span>
+                      ) : (
+                        <span className="text-xs text-muted">Paid</span>
+                      )}
                     </td>
-                    <td className="py-2.5 px-2 whitespace-nowrap">
-                      <span className="inline-flex items-center gap-1.5 text-foreground">
-                        <span
-                          className={cn(
-                            "h-1.5 w-1.5 rounded-full",
-                            pendingSync
-                              ? "bg-warning"
-                              : STATUS_DOT_CLASS[order.orderStatus] || "bg-muted"
-                          )}
-                          aria-hidden="true"
-                        />
-                        {pendingSync ? "Pending sync" : order.orderStatus}
-                      </span>
+                    <td className="py-3 px-2 whitespace-nowrap text-xs">
+                      <StatusIndicator status={order.orderStatus} pendingSync={pendingSync} />
                     </td>
-                    <td className="py-2.5 pl-2 pr-4 sm:pr-5 text-right whitespace-nowrap">
+                    <td className="py-3 pl-2 pr-5 text-right whitespace-nowrap">
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                           <button
                             type="button"
                             aria-label={`Actions for ${order.id}`}
-                            className="inline-flex h-7 w-7 items-center justify-center rounded-sm text-muted hover:bg-raised hover:text-foreground transition-colors"
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-sm text-muted hover:bg-hover-surface hover:text-foreground transition-colors"
                           >
                             <MoreHorizontal className="h-4 w-4" />
                           </button>

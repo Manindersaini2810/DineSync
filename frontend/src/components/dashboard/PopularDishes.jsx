@@ -1,57 +1,75 @@
 import React from "react";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
+import { PopText } from "@/components/ui/curtain-heading";
 import { cn } from "@/lib/utils";
 import { formatINR } from "@/utils/formatters";
 
 export function PopularDishes({ dishes = [] }) {
+  const maxOrders = Math.max(1, ...dishes.map((d) => d.orders || 0));
+
   return (
     <Card aria-label="Popular dishes" className="flex h-full flex-col overflow-hidden">
-      <CardHeader className="flex-row items-center justify-between gap-2 space-y-0 border-b border-border px-4 py-3 sm:px-5">
-        <CardTitle>Popular dishes</CardTitle>
-        <span className="text-[11px] text-muted">Today</span>
+      <CardHeader className="flex-row items-center justify-between gap-2 space-y-0 border-b border-border">
+        <CardTitle>Most ordered today</CardTitle>
+        <span className="text-xs text-muted">Top {dishes.length}</span>
       </CardHeader>
 
-      <ol className="flex-1 divide-y divide-border/70">
-        {dishes.map((dish, idx) => (
-          <li key={dish.id} className="flex items-center gap-3 px-4 py-2.5 sm:px-5">
-            <span className="w-4 text-[11px] font-medium text-dim tabular-nums">
-              {idx + 1}
-            </span>
+      <ol className="flex-1 divide-y divide-border/80">
+        {dishes.map((dish, idx) => {
+          const share = Math.round((dish.orders / maxOrders) * 100);
+          return (
+            <li key={dish.id} className="flex items-center gap-3.5 px-5 py-3">
+              <span className="w-5 font-display text-base font-medium text-muted tabular-nums">
+                {idx + 1}.
+              </span>
 
-            <img
-              src={dish.image}
-              alt={dish.name}
-              className={cn(
-                "h-10 w-10 shrink-0 rounded-md border border-border object-cover",
-                !dish.available && "opacity-40 grayscale"
-              )}
-            />
+              <img
+                src={dish.image}
+                alt={dish.name}
+                width={48}
+                height={48}
+                className={cn(
+                  "h-12 w-12 shrink-0 rounded-md border border-border object-cover",
+                  !dish.available && "opacity-45 grayscale"
+                )}
+              />
 
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center justify-between gap-2">
-                <p className="truncate text-xs font-medium text-foreground">{dish.name}</p>
-                <span className="shrink-0 text-xs text-foreground tabular-nums">
-                  {formatINR(dish.price)}
-                </span>
-              </div>
-              <div className="mt-0.5 flex items-center justify-between gap-2 text-[11px]">
-                <span className="text-muted tabular-nums">
-                  {dish.orders} orders
-                </span>
-                <span className="inline-flex items-center gap-1.5 text-muted">
+              <div className="min-w-0 flex-1 space-y-1.5">
+                <div className="flex items-baseline justify-between gap-3">
+                  <PopText tag="p" className="truncate text-[13px] font-semibold text-foreground">
+                    {dish.name}
+                  </PopText>
+                  <span className="shrink-0 text-xs font-semibold text-foreground tabular-nums">
+                    {formatINR(dish.price)}
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-raised">
+                    <div
+                      className={cn(
+                        "h-full rounded-full",
+                        dish.available ? "bg-lime" : "bg-dim"
+                      )}
+                      style={{ width: `${share}%` }}
+                    />
+                  </div>
+                  <span className="shrink-0 text-[11px] text-muted tabular-nums w-16 text-right">
+                    {dish.orders} sold
+                  </span>
                   <span
                     className={cn(
-                      "h-1.5 w-1.5 rounded-full",
-                      dish.available ? "bg-primary" : "bg-danger"
+                      "shrink-0 w-14 text-right text-[11px] font-medium",
+                      dish.available ? "text-lime" : "text-danger"
                     )}
-                    aria-hidden="true"
-                  />
-                  {dish.available ? "Available" : "Out"}
-                </span>
+                  >
+                    {dish.available ? "In stock" : "86'd"}
+                  </span>
+                </div>
               </div>
-            </div>
-          </li>
-        ))}
+            </li>
+          );
+        })}
       </ol>
     </Card>
   );

@@ -4,15 +4,16 @@ import { cva } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-45",
+  "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-45",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground font-semibold hover:bg-primary-hover",
-        secondary: "bg-raised text-foreground border border-border hover:border-border-strong",
+        // Official DineSync lime green primary button with black text
+        default: "bg-lime text-on-lime font-semibold hover:bg-lime-hover",
+        secondary: "bg-raised text-foreground border border-border hover:border-border-strong hover:bg-hover-surface",
         outline: "border border-border bg-transparent text-foreground hover:bg-raised",
         ghost: "bg-transparent text-muted hover:text-foreground hover:bg-raised",
-        danger: "border border-border bg-raised text-danger hover:bg-danger-soft hover:border-danger/40",
+        danger: "border border-danger/40 bg-danger-soft text-danger hover:border-danger/70",
         destructive: "bg-danger text-foreground font-semibold hover:bg-danger-hover",
       },
       size: {
